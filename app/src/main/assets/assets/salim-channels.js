@@ -638,14 +638,14 @@
         }
       }
       var custom = localStorage.getItem('sami_push_server_url');
-      if (custom && /^https?:\/\//i.test(custom.trim()) && custom.indexOf('4nurwkfrbkga5rjfha5jc2') === -1) {
+      if (custom && /^https?:\/\//i.test(custom.trim()) && custom.indexOf('4nurwkfrbkga5rjfha5jc2') === -1 && custom.indexOf('rpvmvaahv4u3nbrp2mr4yz') === -1) {
         return custom.trim().replace(/\/+$/, '');
       }
       var origin = String(window.location && window.location.origin || '');
       var host = String(window.location && window.location.hostname || '');
       var proto = String(window.location && window.location.protocol || '');
       if (host === 'appassets.androidplatform.net' || proto === 'file:' || proto === 'capacitor:' || proto === 'ionic:' || origin === 'null') {
-        return 'https://ais-pre-rpvmvaahv4u3nbrp2mr4yz-47499881303.europe-west2.run.app';
+        return 'https://ais-pre-oidvpecjr6xxwt5d6dhbyl-877998647748.europe-west2.run.app';
       }
     } catch (_) {}
     return '';
@@ -1967,64 +1967,13 @@
       if (ring && ring.getAttribute('data-salim-ch-theme') !== chTheme) {
         ring.setAttribute('data-salim-ch-theme', chTheme);
       }
-      if (ring && !ring.querySelector('img.salim-ch-medallion-img') && !ring.querySelector('.salim-ch-crest-svg')) {
-        var medUrl = pickChannelMedallionUrl(chName);
-        ring.style.position = 'relative';
-        var hasCustomReactImg = Boolean(ring.querySelector('img:not(.salim-ch-medallion-img)'));
-        if (!hasCustomReactImg) {
-          if (medUrl) {
-            (function (targetRing, targetUrl) {
-              var mRetried = false;
-              var mPreStatus = window.__salimPredecodedStatus && window.__salimPredecodedStatus[targetUrl];
-              var mPreImg = window.__salimPredecodedImages && window.__salimPredecodedImages[targetUrl];
-              var mReady = mPreStatus === 'ready' || Boolean(mPreImg && mPreImg.complete && mPreImg.naturalWidth > 0);
-              var mImg = document.createElement('img');
-              mImg.className = 'salim-ch-medallion-img' + (mReady ? ' is-ready' : '');
-              mImg.width = 80;
-              mImg.height = 80;
-              mImg.alt = '';
-              mImg.loading = 'eager';
-              mImg.decoding = 'sync';
-              try { mImg.fetchPriority = 'high'; } catch (e) {}
-              mImg.setAttribute('referrerpolicy', 'no-referrer');
-              mImg.setAttribute('aria-hidden', 'true');
-              mImg.setAttribute('draggable', 'false');
-              mImg.setAttribute(ENH_ATTR, '1');
-              var markMedReady = function () {
-                if (!mImg.classList.contains('is-ready')) mImg.classList.add('is-ready');
-              };
-              if (!mReady) {
-                mImg.addEventListener('load', function () {
-                  if (typeof mImg.decode === 'function') {
-                    mImg.decode().then(markMedReady)['catch'](markMedReady);
-                  } else {
-                    markMedReady();
-                  }
-                }, { once: true });
-                window.setTimeout(markMedReady, 1200);
-              }
-              mImg.addEventListener('error', function () {
-                if (mRetried) {
-                  markMedReady();
-                  return;
-                }
-                mRetried = true;
-                window.setTimeout(function () {
-                  mImg.src = targetUrl + (targetUrl.indexOf('?') === -1 ? '?retry=1' : '&retry=1');
-                }, 300);
-              });
-              mImg.src = targetUrl;
-              if (mImg.complete && mImg.naturalWidth > 0) markMedReady();
-              targetRing.appendChild(mImg);
-            })(ring, medUrl);
-          } else {
-            var holder = document.createElement('div');
-            holder.innerHTML = pickChannelCrest(chName, i);
-            if (holder.firstChild) {
-              ring.appendChild(holder.firstChild);
-            }
-          }
+      // Always preserve the user's real uploaded channel images (never cover with stock medallions/crests).
+      if (ring) {
+        var oldMed = ring.querySelectorAll('img.salim-ch-medallion-img[' + ENH_ATTR + '="1"], .salim-ch-crest-svg[' + ENH_ATTR + '="1"]');
+        for (var m = 0; m < oldMed.length; m++) {
+          if (oldMed[m].parentNode) oldMed[m].parentNode.removeChild(oldMed[m]);
         }
+        ring.style.position = 'relative';
       }
     }
 

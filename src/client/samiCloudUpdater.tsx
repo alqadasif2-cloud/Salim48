@@ -98,7 +98,7 @@ if (typeof window !== 'undefined' && window.Storage) {
 export const SAMI_EXPECTED_APP_ID = 'com.salim.tradingchallengetracker';
 export const SAMI_FALLBACK_VERSION_CODE = 21;
 export const SAMI_FALLBACK_VERSION_NAME = '1.3.5';
-export const DEFAULT_SAMI_SERVER_URL = 'https://ais-pre-rpvmvaahv4u3nbrp2mr4yz-47499881303.europe-west2.run.app';
+export const DEFAULT_SAMI_SERVER_URL = 'https://ais-pre-oidvpecjr6xxwt5d6dhbyl-877998647748.europe-west2.run.app';
 
 export const SHARED_FIRESTORE_LATEST_DOC_URL =
   'https://firestore.googleapis.com/v1/projects/gen-lang-client-0204359963/databases/ai-studio-salimtradingchal-bcaa5f8f-e98b-4bbc-970c-93cebfd67fe2/documents/app_updates/latest';
@@ -216,6 +216,7 @@ export function sanitizeProductionServerUrl(rawUrl: string | undefined | null): 
       host.includes('puwra2x2ecorh5lpokb4yk') ||
       host.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk') ||
       host.includes('4nurwkfrbkga5rjfha5jc2') ||
+      host.includes('rpvmvaahv4u3nbrp2mr4yz') ||
       host.endsWith('.usercontent.goog')
     ) {
       return '';
@@ -276,7 +277,6 @@ export function getSamiServerBaseUrl(): string {
         }
       }
     }
-    persistProductionServerUrlLocally(DEFAULT_SAMI_SERVER_URL);
     return DEFAULT_SAMI_SERVER_URL;
   } catch {
     return DEFAULT_SAMI_SERVER_URL;

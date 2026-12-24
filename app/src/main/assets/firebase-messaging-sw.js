@@ -142,7 +142,7 @@ self.addEventListener('pushsubscriptionchange', (event) => {
         const cfg = await loadStandbyConfig();
         if (!cfg || !cfg.userId) return;
         let base = typeof cfg.apiBase === 'string' ? cfg.apiBase.trim().replace(/\/+$/, '') : '';
-        if (base && (base.includes('wrwn7qrad4ng4e3ejalosp') || base.includes('puwra2x2ecorh5lpokb4yk') || base.includes('ais-dev-'))) {
+        if (base && (base.includes('wrwn7qrad4ng4e3ejalosp') || base.includes('puwra2x2ecorh5lpokb4yk') || base.includes('rpvmvaahv4u3nbrp2mr4yz') || base.includes('ais-dev-'))) {
           base = self.location.origin;
         }
         if (!base) base = self.location.origin;

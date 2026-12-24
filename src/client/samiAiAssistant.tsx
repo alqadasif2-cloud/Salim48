@@ -150,13 +150,14 @@ function isMainOwnerSalim(user: CurrentUser | null | undefined): boolean {
   return String(user.username || '').trim().toLowerCase() === 'salim';
 }
 
-const DEFAULT_AI_SERVER_BASE = 'https://ais-pre-rpvmvaahv4u3nbrp2mr4yz-47499881303.europe-west2.run.app';
+const DEFAULT_AI_SERVER_BASE = 'https://ais-pre-oidvpecjr6xxwt5d6dhbyl-877998647748.europe-west2.run.app';
 
 const DEAD_SERVER_HOST_FRAGMENTS = [
   'wrwn7qrad4ng4e3ejalosp',
   'puwra2x2ecorh5lpokb4yk',
   'ais-pre-ljvmb2ezkv67qiojp5xgpk',
   '4nurwkfrbkga5rjfha5jc2',
+  'rpvmvaahv4u3nbrp2mr4yz',
 ];
 
 function isAndroidLocalOrigin(): boolean {
@@ -324,6 +325,9 @@ function formatAiNetworkError(err: any, endpointUrl: string): string {
     lower.includes('err_connection') ||
     lower.includes('err_name_not_resolved')
   ) {
+    if (isAndroidLocalOrigin()) {
+      return `تعذر الوصول إلى خادم المساعد الذكي (${targetHost}). يحتاج تطبيق الهاتف إلى رابط خادم HTTPS منشور وفعّال (وليس رابط معاينة أو رابطاً قديماً). اضغط «تغيير رابط الخادم» لإدخال الرابط المنشور أو «فحص الاتصال» للتحقق.`;
+    }
     return `تعذر الوصول إلى خادم المساعد الذكي (${targetHost}). قد يكون الخادم غير منشور على هذا العنوان أو الشبكة تمنع الوصول — اضغط «فحص الاتصال» للتحقق.`;
   }
   if (rawMsg) {
@@ -745,18 +749,57 @@ export function SamiAiAssistantPanel({ currentUser, onNavigate, onToast }: Props
   }, [loadState, onToast, tryDiscoverLiveServer]);
 
   const handleSaveServerUrl = useCallback(async () => {
-    const clean = persistRemoteBase(serverUrlDraft);
+    const clean = sanitizeRemoteBase(serverUrlDraft);
     if (!clean) {
-      setErrorMsg('يرجى إدخال رابط HTTPS صالح للخادم المنشور (مثال: https://your-app.run.app) — لا يُسمح بروابط المعاينة أو localhost.');
+      setErrorMsg('يرجى إدخال رابط HTTPS صالح للخادم المنشور (مثال: https://your-app.run.app) — لا يُسمح بروابط المعاينة أو الروابط القديمة أو localhost.');
       return;
     }
-    setServerUrlDraft(clean);
-    await handleCheckConnection();
-  }, [handleCheckConnection, serverUrlDraft]);
+    setCheckingConn(true);
+    const probeUrl = `${clean}/api/health`;
+    const reqCredentials: RequestCredentials = isAndroidLocalOrigin() ? 'omit' : 'same-origin';
+    try {
+      const res = await fetchWithTimeout(probeUrl, { method: 'GET', credentials: reqCredentials, cache: 'no-store' }, 12000);
+      const ctype = String(res.headers.get('content-type') || '').toLowerCase();
+      const rawText = await res.text().catch(() => '');
+      let data: any = {};
+      try {
+        if (rawText) data = JSON.parse(rawText);
+      } catch {}
+      if (res.ok && data?.ok) {
+        persistRemoteBase(clean);
+        setServerUrlDraft(clean);
+        setErrorMsg(null);
+        setShowServerEditor(false);
+        onToast?.('تم التحقق من الخادم وحفظه بنجاح — جارٍ تحديث المساعد الذكي...');
+        await loadState(false);
+      } else if (res.status === 404 && (ctype.includes('text/html') || rawText.trim().startsWith('<') || !rawText)) {
+        setErrorMsg(`الرابط المُدخل غير منشور بعد (404 على ${probeUrl}). لم يتم حفظ الرابط حتى لا يتعطل الاتصال — يرجى نشر الخادم أولاً.`);
+      } else {
+        setErrorMsg(`الرابط المُدخل لم يستجب كخادم سليم (رمز ${res.status}). لم يتم حفظ الرابط.`);
+      }
+    } catch (err: any) {
+      setErrorMsg(`${formatAiNetworkError(err, probeUrl)} (لم يتم حفظ الرابط).`);
+    } finally {
+      setCheckingConn(false);
+    }
+  }, [loadState, onToast, serverUrlDraft]);
 
   useEffect(() => {
     loadState(false);
   }, [loadState]);
+
+  useEffect(() => {
+    if (!isLocalApp || typeof window === 'undefined') return;
+    const handleOnline = () => {
+      if (errorMsg) {
+        void loadState(false);
+      }
+    };
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [errorMsg, isLocalApp, loadState]);
 
   const hasPublishingDraft = drafts.some((d) => d.status === 'publishing');
 

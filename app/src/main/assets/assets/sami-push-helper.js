@@ -30,16 +30,16 @@
     try {
       if (typeof window.getSamiServerBaseUrl === 'function') {
         var b = String(window.getSamiServerBaseUrl() || '').trim();
-        if (b && !b.includes('wrwn7qrad4ng4e3ejalosp') && !b.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk') && !b.includes('4nurwkfrbkga5rjfha5jc2')) {
+        if (b && !b.includes('wrwn7qrad4ng4e3ejalosp') && !b.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk') && !b.includes('4nurwkfrbkga5rjfha5jc2') && !b.includes('rpvmvaahv4u3nbrp2mr4yz')) {
           return b.replace(/\/+$/, '');
         }
       }
       var s = localStorage.getItem('sami_push_server_url');
-      if (s && s.startsWith('https://') && !s.includes('wrwn7qrad4ng4e3ejalosp') && !s.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk') && !s.includes('4nurwkfrbkga5rjfha5jc2')) {
+      if (s && s.startsWith('https://') && !s.includes('wrwn7qrad4ng4e3ejalosp') && !s.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk') && !s.includes('4nurwkfrbkga5rjfha5jc2') && !s.includes('rpvmvaahv4u3nbrp2mr4yz')) {
         return s.replace(/\/+$/, '');
       }
     } catch (_) {}
-    return 'https://ais-pre-rpvmvaahv4u3nbrp2mr4yz-47499881303.europe-west2.run.app';
+    return 'https://ais-pre-oidvpecjr6xxwt5d6dhbyl-877998647748.europe-west2.run.app';
   }
 
   function getSession() {

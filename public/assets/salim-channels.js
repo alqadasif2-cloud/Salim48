@@ -638,14 +638,14 @@
         }
       }
       var custom = localStorage.getItem('sami_push_server_url');
-      if (custom && /^https?:\/\//i.test(custom.trim()) && custom.indexOf('4nurwkfrbkga5rjfha5jc2') === -1) {
+      if (custom && /^https?:\/\//i.test(custom.trim()) && custom.indexOf('4nurwkfrbkga5rjfha5jc2') === -1 && custom.indexOf('rpvmvaahv4u3nbrp2mr4yz') === -1) {
         return custom.trim().replace(/\/+$/, '');
       }
       var origin = String(window.location && window.location.origin || '');
       var host = String(window.location && window.location.hostname || '');
       var proto = String(window.location && window.location.protocol || '');
       if (host === 'appassets.androidplatform.net' || proto === 'file:' || proto === 'capacitor:' || proto === 'ionic:' || origin === 'null') {
-        return 'https://ais-pre-rpvmvaahv4u3nbrp2mr4yz-47499881303.europe-west2.run.app';
+        return 'https://ais-pre-oidvpecjr6xxwt5d6dhbyl-877998647748.europe-west2.run.app';
       }
     } catch (_) {}
     return '';
