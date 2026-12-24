@@ -2327,7 +2327,7 @@
   }
 
   /* ---------- 10. UNREAD MESSAGE BADGES & IN-CHAT "رسائل جديدة" DIVIDER ---------- */
-  var UNREAD_POLL_MS = 15000;
+  var UNREAD_POLL_MS = 60000;
   var unreadState = {
     userId: 0,
     map: {},

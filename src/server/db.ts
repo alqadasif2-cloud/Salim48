@@ -109,7 +109,7 @@ export { firestoreClient };
 
 // Circuit Breaker and Rate-Limiting Backoff
 let firestoreRestBackoffUntil = 0;
-export const FIRESTORE_QUOTA_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes cooldown on quota exhaustion (RESOURCE_EXHAUSTED)
+export const FIRESTORE_QUOTA_COOLDOWN_MS = 60 * 60 * 1000; // 60 minutes cooldown on quota exhaustion (RESOURCE_EXHAUSTED)
 export const FIRESTORE_BACKOFF_DURATION_MS = FIRESTORE_QUOTA_COOLDOWN_MS;
 
 export function setFirestoreRestBackoff(durationMs = FIRESTORE_QUOTA_COOLDOWN_MS) {
@@ -144,26 +144,26 @@ export function handleFirestoreQuotaOrError(err: any, caller: string, collection
 // ============================================================================
 export const userCache = new Map<number, { user: UserRecord; cachedAt: number }>();
 export const usernameCache = new Map<string, { user: UserRecord; cachedAt: number }>();
-const USER_CACHE_TTL_MS = 10 * 1000; // 10 seconds
+const USER_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes (invalidated immediately on writes)
 
 let cachedChannels: { channels: ChannelRecord[]; cachedAt: number } | null = null;
-const CHANNELS_CACHE_TTL_MS = 5 * 1000; // 5 seconds
+const CHANNELS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes (invalidated immediately on writes)
 
 let cachedAllUsers: { users: Omit<UserRecord, 'passwordHash' | 'salt'>[]; cachedAt: number } | null = null;
-const ALL_USERS_CACHE_TTL_MS = 3 * 1000; // 3 seconds
+const ALL_USERS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes (invalidated immediately on writes)
 
 const channelMessagesCache = new Map<string, { messages: ChannelMessage[]; cachedAt: number }>();
-const CHANNEL_MESSAGES_TTL_MS = 60 * 1000; // 60 seconds
+const CHANNEL_MESSAGES_TTL_MS = 3 * 60 * 1000; // 3 minutes (invalidated immediately on writes)
 
 const privateMessagesCache = new Map<string, { messages: PrivateMessageRecord[]; cachedAt: number }>();
-const PRIVATE_MESSAGES_TTL_MS = 60 * 1000; // 60 seconds
+const PRIVATE_MESSAGES_TTL_MS = 3 * 60 * 1000; // 3 minutes (invalidated immediately on writes)
 
 const userConversationsCache = new Map<number, { conversations: any[]; cachedAt: number }>();
-const USER_CONVERSATIONS_TTL_MS = 2 * 60 * 1000; // 2 minutes
+const USER_CONVERSATIONS_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 const challengeCache = new Map<number, { challenge: ChallengeRecord; cachedAt: number }>();
 const tradesCache = new Map<number, { trades: TradeRecord[]; cachedAt: number }>();
-const CHALLENGE_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const CHALLENGE_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 export function invalidateUserCache(userId?: number) {
   if (userId) {
@@ -1070,57 +1070,76 @@ saveLocalDiskStore(diskStore);
 
 export async function getChannelsForUser(userId: number, role: string): Promise<ChannelRecord[]> {
   await ensureBaselineCloudSeed();
-  const channelMap: Record<string, ChannelRecord> = {};
-  let firestoreChannelsAuthoritative = false;
 
-  if (firestoreClient) {
-    try {
-      const commSnap = await firestoreClient.collection('community_channels').get();
-      if (!commSnap.empty) {
-        firestoreChannelsAuthoritative = true;
-        commSnap.forEach((doc: any) => {
-          channelMap[doc.id] = doc.data() as ChannelRecord;
-        });
-      }
-      const snap = await firestoreClient.collection('channels').get();
-      if (!snap.empty) {
-        firestoreChannelsAuthoritative = true;
-        snap.forEach((doc: any) => {
-          if (!channelMap[doc.id]) {
+  let allChannels: ChannelRecord[];
+  if (cachedChannels && Date.now() - cachedChannels.cachedAt < CHANNELS_CACHE_TTL_MS) {
+    firestoreMetrics.recordRead('getChannelsForUser', 'channels', 'cache_hit', cachedChannels.channels.length, true);
+    allChannels = cachedChannels.channels;
+  } else {
+    const channelMap: Record<string, ChannelRecord> = {};
+    let firestoreChannelsAuthoritative = false;
+
+    if (firestoreClient && !isFirestoreRestBackoffActive()) {
+      try {
+        const commSnap = await firestoreClient.collection('community_channels').get();
+        if (!commSnap.empty) {
+          firestoreChannelsAuthoritative = true;
+          commSnap.forEach((doc: any) => {
             channelMap[doc.id] = doc.data() as ChannelRecord;
+          });
+          firestoreMetrics.recordRead('getChannelsForUser', 'community_channels', 'getDocs', commSnap.size, false);
+        } else {
+          // Only fall back to legacy channels collection when community_channels is empty (avoids double collection scan)
+          const snap = await firestoreClient.collection('channels').get();
+          if (!snap.empty) {
+            firestoreChannelsAuthoritative = true;
+            snap.forEach((doc: any) => {
+              if (!channelMap[doc.id]) {
+                channelMap[doc.id] = doc.data() as ChannelRecord;
+              }
+            });
+            firestoreMetrics.recordRead('getChannelsForUser', 'channels', 'getDocs', snap.size, false);
           }
-        });
+        }
+      } catch (err: any) {
+        handleFirestoreQuotaOrError(err, 'getChannelsForUser', 'community_channels');
       }
-    } catch (err: any) {
-      console.warn('[Salim DB] Firestore channels read notice:', err.message);
     }
-  }
 
-  // Fallback / merge from Supabase secondary replica if configured
-  if (!firestoreChannelsAuthoritative && isSupabaseConfigured()) {
-    try {
-      const sbChannels = await supabaseGetChannels();
-      for (const c of sbChannels) {
-        if (!channelMap[c.id]) {
-          channelMap[c.id] = c;
+    // Fallback / merge from Supabase secondary replica if configured
+    if (!firestoreChannelsAuthoritative && isSupabaseConfigured()) {
+      try {
+        const sbChannels = await supabaseGetChannels();
+        for (const c of sbChannels) {
+          if (!channelMap[c.id]) {
+            channelMap[c.id] = c;
+          }
+        }
+      } catch (err: any) {
+        console.warn('[Salim DB] Supabase channels read notice:', err.message);
+      }
+    }
+
+    // Only fall back to disk store when Firestore had no channels yet
+    if (!firestoreChannelsAuthoritative && Object.keys(channelMap).length === 0) {
+      for (const [id, c] of Object.entries(diskStore.channels)) {
+        if (!channelMap[id]) {
+          channelMap[id] = c;
         }
       }
-    } catch (err: any) {
-      console.warn('[Salim DB] Supabase channels read notice:', err.message);
     }
-  }
 
-  // Only fall back to disk store when Firestore had no channels yet
-  if (!firestoreChannelsAuthoritative && Object.keys(channelMap).length === 0) {
-    for (const [id, c] of Object.entries(diskStore.channels)) {
-      if (!channelMap[id]) {
-        channelMap[id] = c;
+    allChannels = Object.values(channelMap);
+    if (allChannels.length > 0) {
+      cachedChannels = { channels: allChannels, cachedAt: Date.now() };
+      for (const c of allChannels) {
+        if (c && c.id) diskStore.channels[c.id] = c;
       }
     }
   }
 
   // Filter based on Zero-Trust RBAC permissions
-  return Object.values(channelMap).filter((channel) => {
+  return allChannels.filter((channel) => {
     // Owner sees all channels
     if (role === 'owner') return true;
 
@@ -1143,17 +1162,29 @@ export async function getChannelsForUser(userId: number, role: string): Promise<
 }
 
 export async function getChannelById(channelId: string): Promise<ChannelRecord | null> {
-  if (firestoreClient) {
+  if (cachedChannels && Date.now() - cachedChannels.cachedAt < CHANNELS_CACHE_TTL_MS) {
+    const found = cachedChannels.channels.find((c) => c.id === channelId);
+    if (found) {
+      firestoreMetrics.recordRead('getChannelById', 'channels', 'cache_hit', 1, true);
+      return found;
+    }
+  }
+
+  if (firestoreClient && !isFirestoreRestBackoffActive()) {
     try {
       const commDoc = await firestoreClient.collection('community_channels').doc(channelId).get();
       if (commDoc.exists) {
+        firestoreMetrics.recordRead('getChannelById', 'community_channels', 'getDoc', 1, false);
         return commDoc.data() as ChannelRecord;
       }
       const doc = await firestoreClient.collection('channels').doc(channelId).get();
       if (doc.exists) {
+        firestoreMetrics.recordRead('getChannelById', 'channels', 'getDoc', 1, false);
         return doc.data() as ChannelRecord;
       }
-    } catch {}
+    } catch (err: any) {
+      handleFirestoreQuotaOrError(err, 'getChannelById', 'community_channels');
+    }
   }
 
   // Fallback to Supabase secondary replica if configured
@@ -1679,7 +1710,7 @@ export function startScheduledViewsWatcher(): void {
   sweepDueScheduledChannelViews().catch(() => {});
   scheduledViewsSweepInterval = setInterval(() => {
     sweepDueScheduledChannelViews().catch(() => {});
-  }, 15000);
+  }, 60000);
   if (typeof scheduledViewsSweepInterval.unref === 'function') {
     scheduledViewsSweepInterval.unref();
   }
@@ -1697,6 +1728,15 @@ export function stopScheduledViewsWatcher(): void {
 }
 
 export async function getChannelMessages(channelId: string, limitCount = 80, beforeTimestamp?: number): Promise<ChannelMessage[]> {
+  // Fast zero-cost cache hit for latest channel messages (invalidated immediately on every write)
+  if (!beforeTimestamp || beforeTimestamp <= 0) {
+    const cachedMsgs = channelMessagesCache.get(channelId);
+    if (cachedMsgs && Date.now() - cachedMsgs.cachedAt < CHANNEL_MESSAGES_TTL_MS) {
+      firestoreMetrics.recordRead('getChannelMessages', 'messages', 'cache_hit', cachedMsgs.messages.length, true);
+      return limitCount > 0 ? cachedMsgs.messages.slice(-limitCount) : cachedMsgs.messages;
+    }
+  }
+
   const byId = new Map<string, ChannelMessage>();
 
   const mergeMessageViewFields = (existing: ChannelMessage | undefined, incoming: ChannelMessage): ChannelMessage => {
@@ -1725,27 +1765,17 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
     };
   };
 
-  if (firestoreClient) {
+  if (firestoreClient && !isFirestoreRestBackoffActive()) {
     try {
-      const [subSnap, flatSnap] = await Promise.all([
-        (() => {
-          let q = firestoreClient
-            .collection('channels')
-            .doc(channelId)
-            .collection('messages')
-            .orderBy('timestamp', 'asc');
-          if (beforeTimestamp && beforeTimestamp > 0) {
-            q = q.where('timestamp', '<', beforeTimestamp);
-          }
-          return q.limitToLast(limitCount).get().catch(() => null);
-        })(),
-        firestoreClient
-          .collection('chat_messages')
-          .where('channelId', '==', channelId)
-          .get()
-          .catch(() => null),
-      ]);
-
+      let subQ = firestoreClient
+        .collection('channels')
+        .doc(channelId)
+        .collection('messages')
+        .orderBy('timestamp', 'asc');
+      if (beforeTimestamp && beforeTimestamp > 0) {
+        subQ = subQ.where('timestamp', '<', beforeTimestamp);
+      }
+      const subSnap = await subQ.limitToLast(limitCount).get();
       if (subSnap && !subSnap.empty) {
         subSnap.docs.forEach((d: any) => {
           const m = d.data() as ChannelMessage;
@@ -1754,20 +1784,29 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
             byId.set(m.id, mergeMessageViewFields(byId.get(m.id), m));
           }
         });
-      }
-      if (flatSnap && !flatSnap.empty) {
-        flatSnap.docs.forEach((d: any) => {
-          const m = d.data() as ChannelMessage;
-          if (m && (m.id || d.id) && !m.isDeleted) {
-            const id = String(m.id || d.id);
-            const normTs = normalizeMessageTimestamp(m.timestamp, id);
-            if (beforeTimestamp && beforeTimestamp > 0 && normTs >= beforeTimestamp) return;
-            byId.set(id, mergeMessageViewFields(byId.get(id), { ...m, id, channelId: m.channelId || channelId, timestamp: normTs }));
-          }
-        });
+        firestoreMetrics.recordRead('getChannelMessages', 'channels/messages', 'getDocs', subSnap.size, false);
+      } else {
+        // Only fall back to bounded flat chat_messages query when subcollection is empty (stops double-scan & unbounded reads)
+        const flatSnap = await firestoreClient
+          .collection('chat_messages')
+          .where('channelId', '==', channelId)
+          .limit(Math.max(1, Math.min(limitCount, 200)))
+          .get();
+        if (flatSnap && !flatSnap.empty) {
+          flatSnap.docs.forEach((d: any) => {
+            const m = d.data() as ChannelMessage;
+            if (m && (m.id || d.id) && !m.isDeleted) {
+              const id = String(m.id || d.id);
+              const normTs = normalizeMessageTimestamp(m.timestamp, id);
+              if (beforeTimestamp && beforeTimestamp > 0 && normTs >= beforeTimestamp) return;
+              byId.set(id, mergeMessageViewFields(byId.get(id), { ...m, id, channelId: m.channelId || channelId, timestamp: normTs }));
+            }
+          });
+          firestoreMetrics.recordRead('getChannelMessages', 'chat_messages', 'getDocs', flatSnap.size, false);
+        }
       }
     } catch (err: any) {
-      console.warn(`[Salim DB] Firestore messages read notice for ${channelId}:`, err.message);
+      handleFirestoreQuotaOrError(err, 'getChannelMessages', 'messages');
     }
   }
 
@@ -1874,6 +1913,10 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
     }
     saveLocalDiskStore(diskStore);
     channelMessagesCache.delete(channelId);
+  }
+
+  if ((!beforeTimestamp || beforeTimestamp <= 0) && dueToPersist.length === 0) {
+    channelMessagesCache.set(channelId, { messages: mappedSlice, cachedAt: Date.now() });
   }
 
   return mappedSlice;
@@ -3805,7 +3848,7 @@ function toFirestoreRestFields(record: AppUpdateRecord): Record<string, any> {
 }
 
 let cachedAppUpdate: { record: AppUpdateRecord; cachedAt: number } | null = null;
-const APP_UPDATE_CACHE_TTL_MS = 30_000; // 30s responsive cache (invalidated immediately on writes)
+const APP_UPDATE_CACHE_TTL_MS = 15 * 60 * 1000; // 15m cache (invalidated immediately on writes)
 
 async function readSharedAppUpdateDoc(docId = 'latest', bypassCache = false): Promise<AppUpdateRecord | null> {
   // Check memory cache first
@@ -3813,7 +3856,7 @@ async function readSharedAppUpdateDoc(docId = 'latest', bypassCache = false): Pr
     return cachedAppUpdate.record;
   }
 
-  if (firestoreClient) {
+  if (firestoreClient && !isFirestoreRestBackoffActive()) {
     try {
       const doc = await firestoreClient.collection('app_updates').doc(docId).get();
       if (doc.exists) {
@@ -3824,7 +3867,7 @@ async function readSharedAppUpdateDoc(docId = 'latest', bypassCache = false): Pr
         return rec;
       }
     } catch (err: any) {
-      console.log('[Salim DB] Admin Firestore read notice, falling back to local mirror:', err?.message);
+      handleFirestoreQuotaOrError(err, 'readSharedAppUpdateDoc', 'app_updates');
     }
   }
 

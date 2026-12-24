@@ -163,7 +163,7 @@ let watcherRestartAttempts = 0;
 let lastCheckpointFlushAt = 0;
 let legacyMigratedToFirestore = false;
 const firestoreWatcherUnsubs: Array<() => void> = [];
-const FIRESTORE_SYNC_TTL_MS = 5 * 1000;
+const FIRESTORE_SYNC_TTL_MS = 5 * 60 * 1000;
 
 function ensureDataDir() {
   if (isProdRuntime) return;
