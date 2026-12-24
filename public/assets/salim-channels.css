@@ -1,0 +1,4128 @@
+/* ==========================================================================
+   Salim Channels Page — Flagship Private Wealth Vault Redesign (2026)
+   Volcanic Obsidian · Brushed 24k Champagne Gold · Nero Marquina Marble
+   Preserves 100% of React interactivity, live data, banner carousel & nav.
+   ========================================================================== */
+
+:root {
+  --sch-bg-void: #050403;
+  --sch-bg-obsidian: #0a0907;
+  --sch-surface-vault: #0e0c09;
+  --sch-surface-card: #12100c;
+  --sch-surface-hover: #18140e;
+
+  --sch-gold-ivory: #fff6d6;
+  --sch-gold-light: #f4d685;
+  --sch-gold-mid: #d9a940;
+  --sch-gold-rich: #b58220;
+  --sch-gold-deep: #6e4c10;
+  --sch-gold-ink: #120d04;
+
+  --sch-line-soft: rgba(255, 244, 210, 0.09);
+  --sch-line-gold: rgba(236, 192, 92, 0.30);
+  --sch-line-gold-bright: rgba(248, 216, 128, 0.72);
+
+  --sch-text-primary: #fbf7ee;
+  --sch-text-secondary: #cbc0ab;
+  --sch-text-muted: #938976;
+
+  --sch-emerald: #34d399;
+  --sch-emerald-bright: #6ee7b7;
+  --sch-rose: #fb7185;
+
+  --sch-font-display: 'Alexandria', 'Cairo', system-ui, sans-serif;
+  --sch-font-body: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --sch-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --sch-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Keyframes for subtle living luxury sheen */
+@keyframes schSheenSweep {
+  0% { transform: translateX(130%) skewX(-22deg); opacity: 0; }
+  12% { opacity: 0.7; }
+  45% { opacity: 0.2; }
+  100% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes schProgressFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Smooth living Nero Marquina marble drift for the private messages box */
+@-webkit-keyframes schMarbleDrift {
+  0%   { -webkit-transform: translate3d(-4%, -2%, 0) scale(1.06); transform: translate3d(-4%, -2%, 0) scale(1.06); }
+  35%  { -webkit-transform: translate3d(3%, 2.5%, 0) scale(1.13); transform: translate3d(3%, 2.5%, 0) scale(1.13); }
+  70%  { -webkit-transform: translate3d(1.5%, -3%, 0) scale(1.10); transform: translate3d(1.5%, -3%, 0) scale(1.10); }
+  100% { -webkit-transform: translate3d(-4%, -2%, 0) scale(1.06); transform: translate3d(-4%, -2%, 0) scale(1.06); }
+}
+
+@keyframes schMarbleDrift {
+  0%   { -webkit-transform: translate3d(-4%, -2%, 0) scale(1.06); transform: translate3d(-4%, -2%, 0) scale(1.06); }
+  35%  { -webkit-transform: translate3d(3%, 2.5%, 0) scale(1.13); transform: translate3d(3%, 2.5%, 0) scale(1.13); }
+  70%  { -webkit-transform: translate3d(1.5%, -3%, 0) scale(1.10); transform: translate3d(1.5%, -3%, 0) scale(1.10); }
+  100% { -webkit-transform: translate3d(-4%, -2%, 0) scale(1.06); transform: translate3d(-4%, -2%, 0) scale(1.06); }
+}
+
+@-webkit-keyframes schMarbleSheen {
+  0%   { -webkit-transform: translate3d(260%, 0, 0) skewX(-22deg); transform: translate3d(260%, 0, 0) skewX(-22deg); opacity: 0; }
+  14%  { opacity: 0.78; }
+  42%  { -webkit-transform: translate3d(-180%, 0, 0) skewX(-22deg); transform: translate3d(-180%, 0, 0) skewX(-22deg); opacity: 0; }
+  100% { -webkit-transform: translate3d(-180%, 0, 0) skewX(-22deg); transform: translate3d(-180%, 0, 0) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes schMarbleSheen {
+  0%   { -webkit-transform: translate3d(260%, 0, 0) skewX(-22deg); transform: translate3d(260%, 0, 0) skewX(-22deg); opacity: 0; }
+  14%  { opacity: 0.78; }
+  42%  { -webkit-transform: translate3d(-180%, 0, 0) skewX(-22deg); transform: translate3d(-180%, 0, 0) skewX(-22deg); opacity: 0; }
+  100% { -webkit-transform: translate3d(-180%, 0, 0) skewX(-22deg); transform: translate3d(-180%, 0, 0) skewX(-22deg); opacity: 0; }
+}
+
+/* ---------- 1. STAGE & VOLUMETRIC OBSIDIAN-GOLD BACKDROP ---------- */
+.salim-channels-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 14px clamp(10px, 3.2vw, 22px) 120px !important;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 5vw, 28px);
+  font-family: var(--sch-font-body);
+  color: var(--sch-text-primary);
+  box-sizing: border-box;
+}
+
+@media (min-width: 680px) {
+  .salim-channels-stage {
+    padding: 22px 28px 128px !important;
+    gap: 32px;
+  }
+}
+
+.salim-channels-stage > .space-y-4,
+.salim-channels-stage.space-y-4 > :not(:first-child) {
+  margin-top: 0 !important;
+}
+
+.salim-channels-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #040302;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% 44%, rgba(28, 20, 8, 0.34) 0%, rgba(10, 8, 4, 0.88) 68%, #040302 100%),
+    linear-gradient(180deg, #0b0804 0%, #050402 52%, #0a0703 100%) !important;
+  background-position: center center, center center !important;
+  background-size: 100% 100%, 100% 100% !important;
+  background-repeat: no-repeat, no-repeat !important;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.salim-channels-backdrop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% 44%, rgba(4, 3, 2, 0.22) 0%, rgba(4, 3, 2, 0.42) 68%, rgba(4, 3, 2, 0.56) 100%),
+    url('/assets/ch-medallions/royal-gold-waves-opt.jpg');
+  background-position: center center, center center;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat, no-repeat;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+body.salim-ch-bgs-ready .salim-channels-backdrop::before {
+  opacity: 1;
+}
+
+/* Scattered golden bokeh dust sparkles & warm cinematic edge glow */
+.salim-channels-backdrop::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background-image:
+    radial-gradient(circle 2.2px at 12% 16%, rgba(255, 240, 178, 0.92), transparent 100%),
+    radial-gradient(circle 1.6px at 88% 12%, rgba(255, 232, 148, 0.85), transparent 100%),
+    radial-gradient(circle 2.6px at 6% 36%, rgba(250, 206, 88, 0.78), transparent 100%),
+    radial-gradient(circle 1.4px at 93% 28%, rgba(255, 244, 198, 0.85), transparent 100%),
+    radial-gradient(circle 2px at 18% 54%, rgba(248, 202, 86, 0.65), transparent 100%),
+    radial-gradient(circle 2.4px at 84% 48%, rgba(255, 236, 162, 0.76), transparent 100%),
+    radial-gradient(circle 1.8px at 9% 72%, rgba(255, 242, 190, 0.84), transparent 100%),
+    radial-gradient(circle 2.8px at 91% 66%, rgba(246, 198, 78, 0.72), transparent 100%),
+    radial-gradient(circle 2px at 24% 84%, rgba(255, 232, 144, 0.78), transparent 100%),
+    radial-gradient(circle 1.8px at 78% 82%, rgba(255, 244, 204, 0.88), transparent 100%),
+    radial-gradient(circle 3.2px at 42% 91%, rgba(248, 204, 86, 0.52), transparent 100%),
+    radial-gradient(circle 2px at 66% 8%, rgba(255, 238, 174, 0.7), transparent 100%),
+    radial-gradient(ellipse 36% 24% at 4% 26%, rgba(244, 188, 60, 0.14), transparent 72%),
+    radial-gradient(ellipse 38% 26% at 96% 58%, rgba(244, 188, 60, 0.14), transparent 72%),
+    radial-gradient(ellipse 56% 18% at 50% 96%, rgba(244, 192, 68, 0.18), transparent 72%);
+  opacity: 0.92;
+  -webkit-mask-image: none;
+  mask-image: none;
+  pointer-events: none;
+}
+
+.sami-no-css-mask .salim-channels-backdrop::after,
+.sami-legacy-android .salim-channels-backdrop::after {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0.72;
+}
+
+.salim-channels-backdrop .salim-gold-trail {
+  opacity: 0.68 !important;
+  filter: blur(7px);
+}
+
+.sami-legacy-android .salim-channels-backdrop .salim-gold-trail,
+.sami-lite-graphics .salim-channels-backdrop .salim-gold-trail {
+  filter: none;
+  opacity: 0.42 !important;
+}
+
+.salim-channels-backdrop .salim-gold-dust-layer,
+.salim-channels-backdrop .salim-gold-dust-layer-b {
+  opacity: 0.86 !important;
+}
+
+.salim-ch-silk-bg-svg,
+.salim-ch-card-silk-svg,
+.salim-ch-silk-inner {
+  display: none !important;
+}
+
+/* Preserve ornate golden filigree pseudo-layers on .salim-pkg-panel & .salim-pkg-row */
+
+/* ---------- 2. HIDE LEGACY PROFILE CARD ---------- */
+.salim-channels-stage .salim-royal-header {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+
+/* Failsafe: never display ad carousel or channel filter bar inside an opened channel / private chat */
+div:not(.salim-channels-stage) > .salim-ad-carousel-shell,
+div:not(.salim-channels-stage) > .salim-ch-filter-bar,
+div:not(.salim-channels-stage) > .salim-ch-filter-empty,
+.salim-ad-carousel-shell[hidden],
+.salim-ch-filter-bar[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* ---------- 3. COMPACT SLEEK ADVERTISING BANNER CAROUSEL ---------- */
+.salim-ad-carousel-shell {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 4;
+}
+
+.salim-ad-carousel {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #0a0806;
+  border: 1px solid rgba(244, 214, 133, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 214, 0.30),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.50),
+    0 14px 32px -12px rgba(0, 0, 0, 0.88),
+    0 0 28px -10px rgba(224, 170, 56, 0.25);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (min-width: 720px) {
+  .salim-ad-carousel {
+    border-radius: 22px;
+  }
+}
+
+/* Top gold specular glint bar */
+.salim-ad-carousel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 12%;
+  left: 12%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 242, 188, 0.95) 50%, transparent 100%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.salim-ad-viewport {
+  position: relative;
+  width: 100%;
+  height: 146px;
+  min-height: 136px;
+  max-height: 158px;
+  overflow: hidden;
+  direction: ltr;
+  background-color: #0a0806;
+}
+
+@media (min-width: 720px) {
+  .salim-ad-viewport {
+    height: 176px;
+    min-height: 164px;
+    max-height: 192px;
+  }
+}
+
+.salim-ad-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 560ms var(--sch-ease);
+  will-change: transform;
+}
+
+.salim-ad-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  display: block;
+  border: none;
+  padding: 0;
+  text-align: right;
+  background-color: #0a0806;
+  background-image: linear-gradient(135deg, #1b150c 0%, #0a0806 62%, #191309 100%);
+  font-family: var(--sch-font-body);
+}
+
+.salim-ad-slide:focus-visible {
+  outline: 2px solid var(--sch-gold-ivory);
+  outline-offset: -3px;
+}
+
+.salim-ad-slide-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 700ms var(--sch-ease), opacity 260ms ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .salim-ad-slide:hover .salim-ad-slide-img {
+    transform: scale(1.045);
+  }
+}
+
+.salim-ad-slide-img.is-error {
+  opacity: 0;
+}
+
+.salim-ad-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      270deg,
+      rgba(6, 5, 3, 0.94) 0%,
+      rgba(8, 6, 4, 0.80) 44%,
+      rgba(10, 8, 5, 0.30) 76%,
+      rgba(6, 5, 3, 0.16) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(6, 5, 3, 0.82) 0%,
+      rgba(6, 5, 3, 0.12) 55%,
+      rgba(244, 214, 133, 0.05) 100%
+    );
+}
+
+.salim-ad-ambient-glow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 46% 62% at 90% 10%, rgba(244, 206, 112, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 38% 48% at 10% 90%, rgba(217, 169, 64, 0.12) 0%, transparent 70%);
+}
+
+/* Live numeric slide counter badge (01 / 05) */
+.salim-ad-counter {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background-color: rgba(10, 8, 5, 0.86);
+  border: 1px solid rgba(244, 214, 133, 0.30);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: var(--sch-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--sch-gold-ivory);
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.salim-ad-counter span.is-total {
+  color: rgba(244, 214, 133, 0.62);
+}
+
+.salim-ad-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  width: 100%;
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14px 48px;
+  gap: 5px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 720px) {
+  .salim-ad-content {
+    padding: 18px 68px;
+    gap: 7px;
+    max-width: 72%;
+    margin-left: auto;
+  }
+}
+
+.salim-ad-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--sch-gold-light);
+  font-family: var(--sch-font-display);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.salim-ad-badge::before {
+  content: "";
+  width: 16px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sch-gold-ivory), var(--sch-gold-rich));
+  border-radius: 2px;
+}
+
+/* Foil Champagne-Gold Display Headline with solid cross-device fallback */
+.salim-ad-title {
+  margin: 0;
+  font-family: var(--sch-font-display);
+  font-size: clamp(0.98rem, 2.3vw, 1.46rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--sch-gold-ivory);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@supports ((-webkit-background-clip: text) and (-webkit-text-fill-color: transparent)) {
+  .salim-ad-title {
+    background-image: linear-gradient(180deg, #fffdf4 0%, #f5d887 60%, #cf9a32 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
+  }
+}
+
+.salim-ad-subtitle {
+  margin: 0;
+  max-width: 44ch;
+  color: rgba(248, 242, 228, 0.88);
+  font-family: var(--sch-font-body);
+  font-size: 0.74rem;
+  font-weight: 400;
+  line-height: 1.42;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (min-width: 720px) {
+  .salim-ad-subtitle {
+    font-size: 0.84rem;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* Sculpted Metallic Gold CTA (compact) */
+.salim-ad-cta {
+  position: relative;
+  overflow: hidden;
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background-color: #e4b64c;
+  background-image: linear-gradient(180deg, #fce79f 0%, #e4b64c 52%, #bc8620 100%);
+  border: 1px solid #fff3c4;
+  color: var(--sch-gold-ink);
+  font-family: var(--sch-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 238, 0.80),
+    0 6px 14px -6px rgba(0, 0, 0, 0.72);
+  transition: transform 180ms var(--sch-ease), filter 180ms ease;
+}
+
+@media (min-width: 720px) {
+  .salim-ad-cta {
+    min-height: 36px;
+    padding: 0 18px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+  }
+}
+
+.salim-ad-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+  transform: translateX(260%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.salim-ad-slide:hover .salim-ad-cta {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.salim-ad-slide:hover .salim-ad-cta::after {
+  animation: schSheenSweep 900ms var(--sch-ease);
+}
+
+.salim-ad-cta svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 180ms var(--sch-ease);
+}
+
+.salim-ad-slide:hover .salim-ad-cta svg {
+  transform: translateX(-3px);
+}
+
+/* Compact Frosted Navigation Arrows */
+.salim-ad-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 8;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(244, 214, 133, 0.42);
+  background-color: rgba(10, 8, 5, 0.88);
+  color: var(--sch-gold-ivory);
+  cursor: pointer;
+  padding: 0;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--sch-ease);
+}
+
+@media (min-width: 720px) {
+  .salim-ad-arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+}
+
+.salim-ad-arrow:hover {
+  background-color: rgba(28, 22, 12, 0.96);
+  border-color: var(--sch-gold-ivory);
+}
+
+.salim-ad-arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.salim-ad-arrow-prev { right: 8px; }
+.salim-ad-arrow-next { left: 8px; }
+
+.salim-ad-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.salim-ad-admin-btn {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  z-index: 9;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: rgba(10, 8, 5, 0.88);
+  border: 1px solid rgba(244, 214, 133, 0.42);
+  color: var(--sch-gold-ivory);
+  font-family: var(--sch-font-body);
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.salim-ad-admin-btn:hover {
+  background-color: rgba(28, 22, 12, 0.96);
+  border-color: var(--sch-gold-ivory);
+}
+
+.salim-ad-admin-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Compact Autoplay Countdown Progress Track Indicators */
+.salim-ad-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 14px;
+  padding: 0 6px;
+}
+
+.salim-ad-dot {
+  position: relative;
+  width: 18px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.salim-ad-dot::before {
+  content: "";
+  width: 12px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: rgba(244, 214, 133, 0.24);
+  transition: width 240ms var(--sch-ease), background 200ms ease;
+}
+
+.salim-ad-dot.is-active {
+  width: 44px;
+}
+
+.salim-ad-dot.is-active::before {
+  width: 38px;
+  background: rgba(244, 214, 133, 0.24);
+}
+
+.salim-ad-dot.is-active::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  margin-top: -1.75px;
+  right: 3px;
+  left: 3px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fff3c4 0%, #e4b64c 55%, #b58220 100%);
+  transform-origin: right center;
+  box-shadow: 0 0 8px rgba(244, 200, 90, 0.55);
+  animation: schProgressFill 5200ms linear forwards;
+}
+
+.salim-ad-carousel-shell.is-paused .salim-ad-dot.is-active::after {
+  animation-play-state: paused;
+}
+
+/* ---------- 4. PRIVATE VAULT PACKAGES — ROYAL GOLD FILIGREE & 3D METALLIC ---------- */
+.salim-pkg-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px !important;
+  padding: 24px 16px 22px !important;
+  background-color: #090704 !important;
+  background-image:
+    radial-gradient(ellipse 78% 46% at 14% 4%, rgba(248, 202, 84, 0.24) 0%, transparent 56%),
+    radial-gradient(ellipse 68% 42% at 90% 94%, rgba(235, 178, 56, 0.20) 0%, transparent 58%),
+    linear-gradient(162deg, rgba(24, 18, 10, 0.94) 0%, rgba(10, 8, 5, 0.97) 52%, rgba(18, 13, 7, 0.95) 100%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  border: 1.5px solid rgba(250, 214, 118, 0.62) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 198, 0.22),
+    inset 0 2px 18px rgba(246, 198, 84, 0.16),
+    inset 0 -2px 24px rgba(0, 0, 0, 0.72),
+    0 28px 68px -18px rgba(0, 0, 0, 0.96),
+    0 0 38px -8px rgba(242, 190, 68, 0.44),
+    0 0 2px 0 rgba(255, 242, 190, 0.55) !important;
+}
+
+.sami-no-backdrop .salim-pkg-panel,
+.sami-legacy-android .salim-pkg-panel {
+  background-color: #0d0a06 !important;
+  background-image:
+    linear-gradient(162deg, #1b150c 0%, #0b0906 54%, #151009 100%) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Flowing molten 24k gold filigree silk backdrop inside vault panel */
+.salim-pkg-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, rgba(8, 6, 4, 0.22) 0%, rgba(8, 6, 4, 0.52) 50%, rgba(8, 6, 4, 0.26) 100%),
+    url('/assets/ch-medallions/card-gold-flow-opt.jpg');
+  background-position: center center, center center;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat, no-repeat;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.salim-ch-bgs-ready .salim-pkg-panel::before {
+  opacity: 0.62;
+}
+
+/* Top & corner bright golden specular glint flares */
+.salim-pkg-panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 8%;
+  left: 8%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 244, 196, 0.98) 22%, rgba(242, 194, 78, 0.5) 50%, rgba(255, 244, 196, 0.98) 78%, transparent 100%);
+  box-shadow: 0 0 14px rgba(255, 224, 128, 0.78);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Bespoke Golden Filigree SVG edge & corner ribbons + light pearls */
+.salim-vault-filigree-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.salim-vault-filigree-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (min-width: 680px) {
+  .salim-pkg-panel {
+    padding: 28px 26px 26px !important;
+  }
+}
+
+.salim-pkg-panel > div:first-child {
+  position: relative;
+  z-index: 4;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 2px 18px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid rgba(248, 212, 118, 0.28);
+  gap: 12px !important;
+}
+
+.salim-pkg-panel > div:first-child > .flex {
+  align-items: center !important;
+  gap: 12px !important;
+  flex: 1;
+  min-width: 0;
+}
+
+.salim-pkg-panel > div:first-child > .flex > svg {
+  display: none !important;
+}
+
+.salim-pkg-panel > div:first-child h3 {
+  font-family: var(--sch-font-display) !important;
+  font-size: clamp(0.92rem, 4vw, 1.3rem) !important;
+  font-weight: 800 !important;
+  color: var(--sch-gold-ivory) !important;
+  line-height: 1.36 !important;
+  margin: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+}
+
+@supports ((-webkit-background-clip: text) and (-webkit-text-fill-color: transparent)) {
+  .salim-pkg-panel > div:first-child h3 {
+    background-image: linear-gradient(180deg, #fffef8 0%, #f8dd8c 68%, #cf9626 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+  }
+}
+
+.salim-pkg-panel > div:first-child p {
+  font-family: var(--sch-font-body) !important;
+  font-size: clamp(0.7rem, 2.75vw, 0.82rem) !important;
+  color: #dbcba6 !important;
+  margin: 4px 0 0 !important;
+  line-height: 1.48 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  opacity: 0.90;
+}
+
+.salim-pkg-panel .salim-pkg-chip {
+  background: rgba(244, 214, 133, 0.12) !important;
+  border: 1px solid rgba(244, 214, 133, 0.42) !important;
+  color: var(--sch-gold-ivory) !important;
+  border-radius: 10px !important;
+  padding: 5px 11px !important;
+  font-family: var(--sch-font-body) !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  flex-shrink: 0;
+}
+
+/* Floating 3D Sculpted Gold VIP Star Medallion (Header Right in RTL) */
+.salim-pkg-medal-emblem {
+  width: 50px;
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 6px 14px rgba(246, 198, 84, 0.42));
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+.salim-pkg-medal-emblem img.salim-pkg-header-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+  background: transparent !important;
+  display: block;
+  mix-blend-mode: normal !important;
+  -webkit-user-drag: none;
+  user-select: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.salim-pkg-medal-emblem img.salim-pkg-header-img.is-ready {
+  opacity: 1;
+}
+
+/* Floating 3D Royal Filigree Gold Crown (Header Left in RTL) */
+.salim-pkg-crown-emblem {
+  width: 72px;
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-transform: rotate(-8deg) translateZ(0);
+  transform: rotate(-8deg) translateZ(0);
+  filter: drop-shadow(0 6px 16px rgba(250, 206, 88, 0.46));
+}
+
+.salim-pkg-crown-emblem img.salim-pkg-crown-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: transparent !important;
+  display: block;
+  mix-blend-mode: normal !important;
+  -webkit-user-drag: none;
+  user-select: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.salim-pkg-crown-emblem img.salim-pkg-crown-img.is-ready {
+  opacity: 1;
+}
+
+/* Independent Luxury Metal Bullion Membership Cards Grid */
+.salim-pkg-panel > div.space-y-2 {
+  position: relative;
+  z-index: 4;
+  display: grid !important;
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  gap: 15px !important;
+  padding-top: 0 !important;
+}
+
+.salim-pkg-panel > div.space-y-2 > :not(:first-child) {
+  margin-top: 0 !important;
+}
+
+@media (min-width: 820px) {
+  .salim-pkg-panel > div.space-y-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+
+  .salim-pkg-panel > div.space-y-2 > .salim-pkg-row:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    padding: 20px 24px !important;
+  }
+}
+
+.salim-pkg-row,
+.salim-pkg-row-highlight {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px !important;
+  padding: 15px 15px !important;
+  min-height: 104px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  background-color: #100c07 !important;
+  background-image:
+    radial-gradient(ellipse 60% 110% at 96% 88%, rgba(248, 200, 80, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 52% 90% at 8% 12%, rgba(244, 198, 86, 0.16) 0%, transparent 60%),
+    linear-gradient(148deg, rgba(28, 21, 12, 0.96) 0%, rgba(12, 10, 7, 0.98) 54%, rgba(22, 17, 10, 0.96) 100%) !important;
+  border: 1.5px solid rgba(246, 206, 104, 0.52) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 246, 214, 0.16),
+    inset 0 1px 0 rgba(255, 250, 228, 0.36),
+    inset 0 -1px 0 rgba(235, 184, 68, 0.26),
+    0 16px 34px -10px rgba(0, 0, 0, 0.92),
+    0 0 24px -8px rgba(242, 190, 68, 0.36) !important;
+  transition: transform 220ms var(--sch-ease), border-color 220ms ease, box-shadow 240ms ease !important;
+}
+
+/* Flowing liquid gold filigree threads inside every package card */
+.salim-pkg-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background-color: transparent;
+  background-image: url('/assets/ch-medallions/card-gold-flow-opt.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.salim-ch-bgs-ready .salim-pkg-row::before {
+  opacity: 0.44;
+}
+
+/* Diagonal metallic sheen + subtle top glint on hover */
+.salim-pkg-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 246, 206, 0.22), transparent);
+  transform: translateX(320%) skewX(-22deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.salim-pkg-row:hover::after {
+  animation: schSheenSweep 950ms var(--sch-ease);
+}
+
+.salim-pkg-row-highlight {
+  border-color: rgba(255, 224, 134, 0.78) !important;
+  background-color: #16110a !important;
+  background-image:
+    radial-gradient(ellipse 68% 120% at 96% 86%, rgba(252, 206, 88, 0.30) 0%, transparent 60%),
+    radial-gradient(ellipse 56% 96% at 8% 12%, rgba(248, 202, 90, 0.22) 0%, transparent 60%),
+    linear-gradient(148deg, rgba(38, 28, 15, 0.96) 0%, rgba(15, 12, 8, 0.98) 54%, rgba(28, 21, 12, 0.96) 100%) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 220, 0.26),
+    inset 0 1px 0 rgba(255, 252, 232, 0.44),
+    0 18px 40px -10px rgba(0, 0, 0, 0.94),
+    0 0 32px -6px rgba(248, 200, 82, 0.52) !important;
+}
+
+.salim-pkg-row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 234, 158, 0.92) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 228, 0.32),
+    0 22px 46px -10px rgba(0, 0, 0, 0.96),
+    0 0 38px -6px rgba(252, 208, 92, 0.60) !important;
+}
+
+.salim-pkg-row > * {
+  position: relative;
+  z-index: 3;
+}
+
+/* Large Photorealistic 3D Metallic Gold Icon inside Luminous Gold Beveled Square */
+.salim-pkg-3d-icon {
+  position: relative;
+  width: clamp(52px, 15vw, 68px);
+  height: clamp(52px, 15vw, 68px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: clamp(14px, 4vw, 18px);
+  overflow: hidden;
+  padding: 2px;
+  background-color: #c9972e;
+  background-image: linear-gradient(145deg, #fce8a2 0%, #d9a73a 36%, #6b470c 72%, #f0ca68 100%);
+  box-shadow:
+    0 10px 22px -6px rgba(0, 0, 0, 0.88),
+    0 0 20px -6px rgba(242, 192, 68, 0.48);
+  transition: transform 220ms var(--sch-ease), box-shadow 220ms ease;
+  box-sizing: border-box;
+}
+
+.salim-pkg-row:hover .salim-pkg-3d-icon {
+  transform: scale(1.05) rotate(-1.5deg);
+  box-shadow:
+    0 14px 28px -6px rgba(0, 0, 0, 0.92),
+    0 0 30px -2px rgba(255, 220, 114, 0.68);
+}
+
+.salim-pkg-3d-icon img.salim-pkg-3d-img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  border-radius: clamp(12px, 3.5vw, 16px);
+  display: block;
+  background-color: #0b0905;
+  -webkit-user-drag: none;
+  user-select: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.salim-pkg-3d-icon img.salim-pkg-3d-img.is-ready {
+  opacity: 1;
+}
+
+.salim-pkg-thumb {
+  width: 68px !important;
+  height: 68px !important;
+  border-radius: 18px !important;
+  object-fit: cover !important;
+  border: 2px solid rgba(252, 218, 126, 0.85) !important;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.86), 0 0 24px -4px rgba(248, 202, 86, 0.56) !important;
+}
+
+/* Bold Luxury Price, Duration & Title Typography */
+.salim-pkg-row .text-white {
+  font-family: var(--sch-font-display) !important;
+  font-size: 0.98rem !important;
+  font-weight: 800 !important;
+  color: #fffcf4 !important;
+  line-height: 1.32 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
+}
+
+.salim-pkg-row:hover .text-white {
+  color: var(--sch-gold-ivory) !important;
+}
+
+.salim-pkg-row .tabular-nums {
+  gap: 8px !important;
+  margin-top: 7px !important;
+  font-size: 0.82rem !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.salim-pkg-row .font-mono.text-amber-300 {
+  font-family: var(--sch-font-mono) !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  color: #f9dc84 !important;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@supports ((-webkit-background-clip: text) and (-webkit-text-fill-color: transparent)) {
+  .salim-pkg-row .font-mono.text-amber-300 {
+    background-image: linear-gradient(180deg, #fffbe2 0%, #f4c85a 60%, #c98f20 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.salim-pkg-row .text-slate-300 {
+  color: #ded2b9 !important;
+  font-weight: 600 !important;
+  font-size: 0.78rem !important;
+}
+
+.salim-pkg-row .salim-pkg-status-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(16, 185, 129, 0.18) !important;
+  border: 1px solid rgba(52, 211, 153, 0.62) !important;
+  color: #7df3c6 !important;
+  border-radius: 9999px !important;
+  padding: 2px 10px !important;
+  font-size: 0.71rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 14px -2px rgba(16, 185, 129, 0.56) !important;
+}
+
+.salim-pkg-row .salim-pkg-status-open::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.95);
+  flex-shrink: 0;
+}
+
+.salim-pkg-row .salim-pkg-status-closed {
+  background: rgba(190, 18, 60, 0.24) !important;
+  border: 1px solid rgba(251, 113, 133, 0.52) !important;
+  color: #fecdd3 !important;
+  border-radius: 9999px !important;
+  padding: 2px 10px !important;
+  font-size: 0.71rem !important;
+  font-weight: 700 !important;
+}
+
+.salim-pkg-row span.bg-gradient-to-b.from-amber-300 {
+  background: linear-gradient(180deg, #fff3be 0%, #e8b440 58%, #b88016 100%) !important;
+  border: 1px solid #fff8d6 !important;
+  color: #140d02 !important;
+  border-radius: 7px !important;
+  padding: 2px 8px !important;
+  font-family: var(--sch-font-mono) !important;
+  font-size: 0.66rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 14px rgba(248, 202, 86, 0.52) !important;
+}
+
+/* Sculpted 3D Metallic Gold CTA Button (harmonized brushed 24k gold tone) */
+.salim-pkg-cta {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(40px, 10.5vw, 44px) !important;
+  padding: 0 14px !important;
+  border-radius: 14px !important;
+  gap: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  background-color: #c9972e !important;
+  background-image: linear-gradient(180deg, #f3d274 0%, #d39f31 44%, #a87618 100%) !important;
+  border: 1px solid rgba(255, 238, 178, 0.78) !important;
+  color: #120c02 !important;
+  font-family: var(--sch-font-display) !important;
+  font-size: clamp(0.75rem, 3.1vw, 0.82rem) !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 0 rgba(255, 246, 204, 0.35) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 250, 224, 0.75),
+    inset 0 -2px 4px rgba(72, 44, 6, 0.44),
+    0 8px 20px -4px rgba(0, 0, 0, 0.82),
+    0 0 18px -4px rgba(235, 186, 68, 0.48) !important;
+  transition: transform 180ms var(--sch-ease), filter 180ms ease, box-shadow 200ms ease !important;
+}
+
+.salim-pkg-cta:hover {
+  transform: translateY(-1px) scale(1.015);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 252, 236, 0.88),
+    inset 0 -2px 4px rgba(72, 44, 6, 0.40),
+    0 12px 26px -4px rgba(0, 0, 0, 0.88),
+    0 0 26px -2px rgba(250, 206, 92, 0.68) !important;
+}
+
+.salim-pkg-cta svg {
+  width: 24px !important;
+  height: 24px !important;
+  padding: 4.5px !important;
+  border-radius: 9999px !important;
+  background-color: rgba(128, 86, 14, 0.34) !important;
+  background-image: linear-gradient(145deg, rgba(168, 118, 26, 0.38) 0%, rgba(84, 52, 8, 0.48) 100%) !important;
+  border: 1px solid rgba(255, 242, 186, 0.48) !important;
+  color: #120c02 !important;
+  stroke: #120c02 !important;
+  stroke-width: 2.8 !important;
+  box-sizing: border-box !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36), 0 1px 0 rgba(255, 246, 206, 0.35) !important;
+  flex-shrink: 0;
+}
+
+/* ---------- 5. CHANNELS COMMAND HEADER & INTERACTIVE FILTER BAR ---------- */
+.salim-channels-stage > .flex.items-center.justify-between.pt-1 {
+  padding: 4px 2px 14px !important;
+  gap: 14px !important;
+  flex-wrap: nowrap;
+  position: relative;
+  border-bottom: 1px solid rgba(244, 214, 133, 0.16);
+}
+
+.salim-ch-section-icon {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(145deg, rgba(244, 214, 133, 0.18), rgba(18, 14, 9, 0.94)) !important;
+  border: 1px solid rgba(244, 214, 133, 0.42) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55) !important;
+}
+
+.salim-ch-section-icon > svg:not(.salim-ch-tv-svg) {
+  display: none !important;
+}
+
+.salim-ch-tv-svg {
+  width: 22px;
+  height: 22px;
+  display: block !important;
+}
+
+.salim-channels-stage > .flex.items-center.justify-between.pt-1 h2 {
+  font-family: var(--sch-font-display) !important;
+  font-size: clamp(1.32rem, 2.8vw, 1.72rem) !important;
+  font-weight: 800 !important;
+  color: var(--sch-gold-ivory) !important;
+  letter-spacing: -0.02em;
+}
+
+@supports ((-webkit-background-clip: text) and (-webkit-text-fill-color: transparent)) {
+  .salim-channels-stage > .flex.items-center.justify-between.pt-1 h2 {
+    background-image: linear-gradient(180deg, #fffdf4 0%, #f4d685 88%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.salim-channels-stage > .flex.items-center.justify-between.pt-1 > .flex.items-center.gap-2.shrink-0 {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  border-radius: 13px !important;
+  padding: 4px !important;
+  background: rgba(18, 15, 11, 0.9) !important;
+  border: 1px solid rgba(244, 214, 133, 0.28) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55) !important;
+}
+
+.salim-ch-view-toggle {
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 9px !important;
+  border: none !important;
+  background: rgba(244, 214, 133, 0.08) !important;
+  color: var(--sch-gold-ivory) !important;
+  font-family: var(--sch-font-body) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  gap: 7px !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease !important;
+}
+
+.salim-ch-view-toggle:hover {
+  background: rgba(244, 214, 133, 0.20) !important;
+}
+
+.salim-ch-view-toggle svg {
+  color: var(--sch-gold-light) !important;
+}
+
+.salim-ch-count-badge {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 38px !important;
+  padding: 0 13px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  color: var(--sch-gold-light) !important;
+  font-family: var(--sch-font-body) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.salim-ch-count-badge::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: rgba(244, 214, 133, 0.24);
+}
+
+/* Real-time Interactive Channel Filter Tabs */
+.salim-ch-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+  z-index: 5;
+  position: relative;
+}
+
+.salim-ch-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.salim-ch-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 244, 210, 0.12);
+  background: rgba(16, 14, 10, 0.85);
+  color: var(--sch-text-secondary);
+  font-family: var(--sch-font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--sch-ease);
+}
+
+.salim-ch-filter-btn:hover {
+  border-color: rgba(244, 214, 133, 0.42);
+  color: var(--sch-gold-ivory);
+}
+
+.salim-ch-filter-btn.is-active {
+  background: linear-gradient(180deg, #fce79f 0%, #dca83c 100%);
+  border-color: #fff3c4;
+  color: var(--sch-gold-ink);
+  font-weight: 700;
+  box-shadow: 0 8px 20px -6px rgba(235, 184, 72, 0.45);
+}
+
+.salim-ch-filter-count {
+  font-family: var(--sch-font-mono);
+  font-size: 0.72rem;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+.salim-ch-filter-hidden {
+  display: none !important;
+}
+
+.salim-ch-filter-empty {
+  grid-column: 1 / -1;
+  padding: 36px 20px;
+  border-radius: 22px;
+  text-align: center;
+  background: rgba(16, 14, 10, 0.88);
+  border: 1px dashed rgba(244, 214, 133, 0.34);
+  color: var(--sch-text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Recessed Glass Search Bar */
+.salim-ch-search {
+  min-height: 54px;
+  padding: 6px 18px 6px 8px !important;
+  border-radius: 16px !important;
+  background-color: rgba(15, 13, 10, 0.94) !important;
+  border: 1px solid rgba(244, 214, 133, 0.24) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.48), 0 10px 26px rgba(0, 0, 0, 0.52) !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+.salim-ch-search:focus-within {
+  border-color: var(--sch-gold-light) !important;
+  box-shadow:
+    0 0 0 3px rgba(235, 184, 72, 0.18),
+    0 12px 30px rgba(0, 0, 0, 0.65) !important;
+}
+
+.salim-ch-search-sheen,
+.salim-ch-search-wave {
+  display: none !important;
+}
+
+.salim-ch-search input {
+  font-family: var(--sch-font-body) !important;
+  color: var(--sch-text-primary) !important;
+  font-size: 0.92rem !important;
+}
+
+.salim-ch-search input::placeholder {
+  color: var(--sch-text-muted) !important;
+}
+
+.salim-ch-search-icon-frame {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(145deg, rgba(244, 214, 133, 0.18), rgba(18, 14, 9, 0.96)) !important;
+  border: 1px solid rgba(244, 214, 133, 0.36) !important;
+}
+
+.salim-ch-search-icon-frame svg {
+  color: var(--sch-gold-light) !important;
+}
+
+/* ---------- 6. ROYAL BLACK & GOLD LUXURY CHANNEL CARDS ---------- */
+.salim-channels-list {
+  display: grid !important;
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+@media (min-width: 900px) {
+  .salim-channels-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+  }
+}
+
+.salim-channels-grid {
+  display: grid !important;
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+@media (min-width: 520px) {
+  .salim-channels-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+}
+
+@media (min-width: 980px) {
+  .salim-channels-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+  }
+}
+
+.salim-ch-card,
+.salim-ch-card-featured,
+.salim-ch-card-emerald,
+.salim-ch-card-warm {
+  position: relative !important;
+  overflow: hidden !important;
+  min-height: 122px !important;
+  border-radius: 26px !important;
+  padding: 18px 20px 18px 20px !important;
+  gap: 16px !important;
+  background-color: #0b0906 !important;
+  background-image:
+    radial-gradient(ellipse 52% 96% at 96% 86%, rgba(248, 200, 74, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 58% 72% at 6% 92%, rgba(242, 188, 58, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 44% 58% at 4% 8%, rgba(255, 224, 132, 0.16) 0%, transparent 58%),
+    linear-gradient(162deg, rgba(28, 24, 18, 0.88) 0%, rgba(12, 10, 7, 0.94) 52%, rgba(24, 19, 11, 0.92) 100%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  border: 1.75px solid rgba(250, 214, 114, 0.78) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 246, 208, 0.26),
+    inset 0 2px 14px rgba(255, 232, 148, 0.14),
+    inset 0 -3px 20px rgba(0, 0, 0, 0.72),
+    0 20px 44px -14px rgba(0, 0, 0, 0.95),
+    0 0 26px -6px rgba(245, 194, 68, 0.36),
+    0 0 2px 0 rgba(255, 246, 206, 0.55) !important;
+  transition: transform 220ms var(--sch-ease), border-color 220ms ease, box-shadow 240ms ease !important;
+}
+
+/* Flowing golden silk filigree texture inside every channel card */
+.salim-ch-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background-color: transparent;
+  background-image:
+    linear-gradient(90deg, rgba(8, 6, 4, 0.28) 0%, rgba(8, 6, 4, 0.52) 52%, rgba(8, 6, 4, 0.24) 100%),
+    url('/assets/ch-medallions/card-gold-flow-opt.jpg');
+  background-position: center center, left bottom;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat, no-repeat;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.salim-ch-bgs-ready .salim-ch-card::before {
+  opacity: 0.58;
+}
+
+.salim-ch-card:nth-child(even)::before {
+  background-position: center center, right top;
+}
+
+/* Bespoke crisp SVG gold silk ribbons + corner specular flares */
+.salim-ch-filigree-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.salim-ch-filigree-layer.is-mirrored {
+  -webkit-transform: scaleX(-1);
+  transform: scaleX(-1);
+}
+
+.salim-ch-filigree-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Specular diagonal gold sheen sweep on hover */
+.salim-ch-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 246, 206, 0.24), transparent);
+  transform: translateX(340%) skewX(-22deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.salim-ch-card:hover::after {
+  animation: schSheenSweep 900ms var(--sch-ease);
+}
+
+/* Ensure card content always floats crisply above decorative layers */
+.salim-ch-card > *:not(.salim-ch-card-clip):not(.salim-ch-filigree-layer):not(.salim-ch-electric-slot) {
+  position: relative;
+  z-index: 6;
+}
+
+.salim-ch-card-featured {
+  border-color: rgba(255, 226, 134, 0.88) !important;
+  background-color: #100c07 !important;
+  background-image:
+    radial-gradient(ellipse 62% 108% at 96% 86%, rgba(252, 206, 82, 0.34) 0%, transparent 60%),
+    radial-gradient(ellipse 56% 78% at 6% 90%, rgba(246, 196, 70, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 46% 62% at 4% 8%, rgba(255, 232, 152, 0.20) 0%, transparent 58%),
+    linear-gradient(162deg, rgba(34, 27, 16, 0.90) 0%, rgba(14, 11, 7, 0.95) 52%, rgba(28, 22, 12, 0.92) 100%) !important;
+}
+
+.salim-ch-card:hover {
+  transform: translateY(-2px);
+  border-color: #fff2be !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 226, 0.38),
+    inset 0 2px 16px rgba(255, 236, 160, 0.20),
+    0 24px 50px -12px rgba(0, 0, 0, 0.96),
+    0 0 38px -4px rgba(250, 206, 84, 0.52) !important;
+}
+
+.salim-ch-card-clip {
+  border-radius: 25px !important;
+}
+
+.salim-ch-card-sheen,
+.salim-ch-orb-emerald,
+.salim-ch-orb-gold {
+  display: none !important;
+}
+
+/* Large Circular 3D Metallic Gold Medallions (Right side in RTL — preserving original logos!) */
+.salim-ch-avatar-ring {
+  width: 82px !important;
+  height: 82px !important;
+  padding: 3.5px !important;
+  border-radius: 9999px !important;
+  background-color: #e2b242 !important;
+  background-image: linear-gradient(135deg, #fffbe2 0%, #f0c452 38%, #6c4608 70%, #fce496 100%) !important;
+  background-image: conic-gradient(
+    from 215deg,
+    #fffde8 0deg,
+    #f2c44c 72deg,
+    #6a4608 146deg,
+    #ffe69c 224deg,
+    #b67d18 298deg,
+    #fffde8 360deg
+  ) !important;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 244, 194, 0.62),
+    0 0 26px rgba(250, 202, 78, 0.62),
+    0 0 8px rgba(255, 236, 162, 0.42),
+    inset 0 0 6px rgba(0, 0, 0, 0.65),
+    0 12px 26px rgba(0, 0, 0, 0.90) !important;
+  transition: transform 240ms var(--sch-ease), box-shadow 240ms ease !important;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  z-index: 10 !important;
+}
+
+.salim-ch-avatar-ring > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 9999px;
+  display: block;
+  background-color: #070503;
+}
+
+/* Harmonized royal gold medallions per channel identity */
+.salim-ch-avatar-ring[data-salim-ch-theme="general"],
+.salim-ch-avatar-ring[data-salim-ch-theme="vip"],
+.salim-ch-avatar-ring[data-salim-ch-theme="scalping"],
+.salim-ch-avatar-ring[data-salim-ch-theme="journey"],
+.salim-ch-avatar-ring[data-salim-ch-theme="gold"] {
+  background-image: linear-gradient(135deg, #fffdf0 0%, #f6cf66 36%, #7d5210 70%, #ffe89c 100%) !important;
+  background-image: conic-gradient(from 195deg, #fffef2 0deg, #f8d468 72deg, #744a0c 148deg, #ffe89a 228deg, #d09420 300deg, #fffef2 360deg) !important;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 242, 184, 0.68),
+    0 0 28px rgba(252, 206, 82, 0.66),
+    0 0 10px rgba(255, 238, 174, 0.46),
+    inset 0 0 6px rgba(0, 0, 0, 0.65),
+    0 12px 26px rgba(0, 0, 0, 0.90) !important;
+}
+
+.sami-no-conic .salim-ch-avatar-ring,
+.sami-no-conic .salim-ch-avatar-ring[data-salim-ch-theme] {
+  background-image: linear-gradient(135deg, #fffdf0 0%, #f6cf66 36%, #7d5210 70%, #ffe89c 100%) !important;
+}
+
+.salim-ch-card[data-salim-ch-theme="general"],
+.salim-ch-card[data-salim-ch-theme="vip"],
+.salim-ch-card[data-salim-ch-theme="scalping"],
+.salim-ch-card[data-salim-ch-theme="journey"],
+.salim-ch-card[data-salim-ch-theme="gold"] {
+  border-color: rgba(250, 214, 114, 0.78) !important;
+}
+
+.salim-ch-card:hover .salim-ch-avatar-ring {
+  transform: scale(1.05);
+  box-shadow:
+    0 0 0 2px rgba(255, 248, 210, 0.82),
+    0 0 38px rgba(252, 210, 92, 0.80),
+    0 14px 28px rgba(0, 0, 0, 0.92) !important;
+}
+
+.salim-channels-grid .salim-ch-avatar-ring {
+  width: 72px !important;
+  height: 72px !important;
+}
+
+.salim-ch-medallion-img {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  object-fit: cover;
+  border-radius: 9999px;
+  display: block;
+  z-index: 12;
+  background-color: #070503;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.salim-ch-medallion-img.is-ready {
+  opacity: 1;
+}
+
+.salim-ch-crest-svg {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  display: block;
+  z-index: 11;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+/* Bold Pure White Arabic Channel Name */
+.salim-ch-name {
+  font-family: var(--sch-font-display) !important;
+  font-size: 1.12rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  line-height: 1.32 !important;
+  text-wrap: balance;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.86);
+}
+
+.salim-ch-card:hover .salim-ch-name {
+  color: #fff8dc !important;
+}
+
+.salim-channels-list .salim-ch-card > div.min-w-0 {
+  padding-left: 48px;
+  position: static !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.salim-channels-list .salim-ch-card > div.min-w-0 > .flex.items-center.justify-between {
+  position: static !important;
+}
+
+/* Floating Thick-Lined Gold Eye / Lock Icons (Left Edge, NO black box!) */
+.salim-channels-list .salim-ch-card span[title] {
+  position: absolute !important;
+  left: 20px !important;
+  top: 22px !important;
+  z-index: 15 !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9999px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffe28a !important;
+  transition: transform 180ms var(--sch-ease), filter 180ms ease;
+}
+
+.salim-channels-list .salim-ch-card:hover span[title] {
+  transform: scale(1.1);
+}
+
+.salim-channels-list .salim-ch-card span[title] svg {
+  width: 26px !important;
+  height: 26px !important;
+  color: #ffe28a !important;
+  stroke: #ffe28a !important;
+  stroke-width: 2.2 !important;
+  filter: drop-shadow(0 0 8px rgba(252, 206, 82, 0.72)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.salim-channels-grid .salim-ch-card span[title] svg {
+  width: 20px !important;
+  height: 20px !important;
+  color: #ffe28a !important;
+  stroke: #ffe28a !important;
+  stroke-width: 2.2 !important;
+  filter: drop-shadow(0 0 7px rgba(252, 206, 82, 0.65));
+}
+
+/* Silver-grey member count + clean users icon */
+.salim-ch-card .tabular-nums {
+  font-size: 0.88rem !important;
+  color: #d4d9e2 !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  gap: 7px !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+.salim-ch-card .tabular-nums svg {
+  width: 16px !important;
+  height: 16px !important;
+  color: #e6ebf4 !important;
+  stroke: #e6ebf4 !important;
+}
+
+/* Luminous Emerald Pill Badge ("نشطة") */
+.salim-ch-active-glow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(6, 95, 70, 0.72) 0%, rgba(4, 62, 46, 0.82) 100%) !important;
+  border: 1.5px solid #2ee59d !important;
+  color: #d1ffeb !important;
+  border-radius: 9999px !important;
+  padding: 2.5px 15px !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 0 14px rgba(16, 185, 129, 0.44),
+    inset 0 1px 0 rgba(167, 243, 208, 0.36) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+/* Gold Verified / Joined Status ("منضم ✓" / "متحقق ✓") */
+.salim-ch-card .text-amber-200 {
+  color: #ffe285 !important;
+  font-size: 0.84rem !important;
+  font-weight: 800 !important;
+  text-shadow: 0 0 10px rgba(248, 202, 82, 0.48), 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.salim-ch-card .text-emerald-300 {
+  color: #7bf5c4 !important;
+  font-size: 0.80rem !important;
+  font-weight: 700 !important;
+  text-shadow: 0 0 8px rgba(46, 229, 157, 0.35);
+}
+
+/* ---------- 7. SHOWSTOPPER RADIANT GOLD CONCIERGE CARD ("مراسلة Salim") ---------- */
+.salim-pm-spotlight {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden !important;
+  border-radius: 28px !important;
+  min-height: 112px;
+  padding: 20px 22px !important;
+  background-color: #2f220a !important;
+  background-image:
+    radial-gradient(ellipse 68% 120% at 88% 18%, rgba(255, 222, 118, 0.36) 0%, transparent 56%),
+    radial-gradient(ellipse 58% 110% at 14% 88%, rgba(235, 178, 52, 0.34) 0%, transparent 60%),
+    linear-gradient(132deg, #5e4414 0%, #2b1f09 32%, #6d4f16 64%, #201606 100%) !important;
+  border: 2px solid rgba(255, 232, 146, 0.90) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 214, 0.36),
+    inset 0 2px 18px rgba(255, 232, 148, 0.24),
+    inset 0 -3px 22px rgba(0, 0, 0, 0.48),
+    0 22px 48px -12px rgba(0, 0, 0, 0.94),
+    0 0 38px -4px rgba(248, 198, 68, 0.48),
+    0 0 3px 0 rgba(255, 246, 206, 0.65) !important;
+  transition: transform 220ms var(--sch-ease), border-color 220ms ease, box-shadow 240ms ease !important;
+}
+
+/* Flowing golden silk waves inside the concierge card */
+.salim-pm-spotlight::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: transparent;
+  background-image: url('/assets/ch-medallions/card-gold-flow-opt.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  mix-blend-mode: screen;
+  -webkit-animation: none;
+  animation: none;
+}
+
+body.salim-ch-bgs-ready .salim-pm-spotlight::before {
+  opacity: 0.46;
+}
+
+.salim-pm-filigree-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.salim-pm-filigree-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Gentle warm scrim so white title & light gold subtitle shine cleanly */
+.salim-pm-spotlight > div.pointer-events-none {
+  z-index: 1 !important;
+  opacity: 1 !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(24, 16, 4, 0.24) 0%,
+    rgba(30, 20, 6, 0.14) 50%,
+    rgba(20, 14, 4, 0.28) 100%
+  ) !important;
+}
+
+/* Keep interactive content above silk & sheen */
+.salim-pm-spotlight > *:not(.pointer-events-none):not(.salim-pm-filigree-layer) {
+  position: relative;
+  z-index: 4;
+}
+
+.salim-pm-spotlight:hover {
+  transform: translateY(-2px);
+  border-color: #fff6d4 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 232, 0.48),
+    inset 0 2px 22px rgba(255, 238, 164, 0.30),
+    0 26px 54px -12px rgba(0, 0, 0, 0.96),
+    0 0 50px -2px rgba(252, 210, 88, 0.64) !important;
+}
+
+/* Continuous flowing diagonal champagne-gold sheen */
+.salim-pm-spotlight::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 38%;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 248, 218, 0.26) 50%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+  pointer-events: none;
+  -webkit-animation: schMarbleSheen 6.4s ease-in-out infinite;
+  animation: schMarbleSheen 6.4s ease-in-out infinite;
+}
+
+/* Large Right Chat Icon Medallion */
+.salim-pm-spotlight .salim-pm-icon-box {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(circle at 35% 30%, #2a1e09 0%, #0d0904 75%) !important;
+  border: 2px solid rgba(255, 224, 128, 0.90) !important;
+  box-shadow:
+    inset 0 1px 6px rgba(255, 240, 178, 0.24),
+    0 0 24px rgba(250, 204, 80, 0.56),
+    0 10px 24px rgba(0, 0, 0, 0.78) !important;
+}
+
+.salim-pm-spotlight .salim-pm-icon-box svg {
+  width: 28px !important;
+  height: 28px !important;
+  color: #ffe285 !important;
+  stroke: #ffe285 !important;
+  stroke-width: 2.1 !important;
+  filter: drop-shadow(0 0 8px rgba(252, 206, 82, 0.62));
+}
+
+/* Pure White Bold Title ("مراسلة Salim") */
+.salim-pm-spotlight h3 {
+  font-family: var(--sch-font-display) !important;
+  font-size: 1.26rem !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  background-image: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Light Gold Subtitle ("محادثة خاصة ومستمرة") */
+.salim-pm-spotlight p {
+  font-family: var(--sch-font-body) !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  color: #fce290 !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.70) !important;
+}
+
+/* Large Circular Dark-Obsidian Left Arrow Button with Glowing Gold Ring */
+.salim-pm-arrow-btn {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(circle at 35% 30%, #241a08 0%, #090703 78%) !important;
+  border: 2px solid #ffe084 !important;
+  box-shadow:
+    inset 0 1px 6px rgba(255, 240, 178, 0.22),
+    0 0 22px rgba(250, 204, 80, 0.56),
+    0 10px 24px rgba(0, 0, 0, 0.80) !important;
+  color: #ffe285 !important;
+  transition: transform 180ms var(--sch-ease), box-shadow 180ms ease !important;
+}
+
+.salim-pm-spotlight:hover .salim-pm-arrow-btn {
+  transform: translateX(-4px) scale(1.04);
+  box-shadow:
+    0 0 30px rgba(255, 214, 96, 0.76),
+    0 12px 26px rgba(0, 0, 0, 0.84) !important;
+}
+
+.salim-pm-arrow-btn svg {
+  width: 24px !important;
+  height: 24px !important;
+  color: #ffe285 !important;
+  stroke: #ffe285 !important;
+  stroke-width: 2.6 !important;
+  filter: drop-shadow(0 0 6px rgba(252, 206, 82, 0.65));
+}
+
+/* ---------- 8. BOTTOM NAV DOCK — ROYAL DOUBLE GOLD FRAME & SILK BACKDROP ---------- */
+body.salim-on-channels .salim-nav-dock-wrap {
+  position: sticky;
+  background: linear-gradient(180deg, rgba(4, 3, 2, 0) 0%, rgba(8, 6, 3, 0.78) 46%, rgba(6, 5, 3, 0.96) 100%) !important;
+}
+
+body.salim-on-channels .salim-nav-dock-wrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120%;
+  background-image:
+    linear-gradient(180deg, #040302 0%, rgba(4, 3, 2, 0.1) 42%, rgba(4, 3, 2, 0.35) 100%),
+    url('/assets/ch-medallions/card-gold-flow-opt.jpg');
+  background-position: center bottom, center bottom;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat, no-repeat;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.salim-ch-bgs-ready.salim-on-channels .salim-nav-dock-wrap::before {
+  opacity: 0.42;
+}
+
+nav.salim-nav {
+  border: 1.5px solid rgba(250, 214, 114, 0.72) !important;
+  border-top: 1.5px solid rgba(255, 236, 168, 0.84) !important;
+  background: linear-gradient(180deg, rgba(20, 16, 10, 0.90) 0%, rgba(7, 6, 4, 0.95) 58%, rgba(15, 11, 6, 0.94) 100%) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 240, 184, 0.18),
+    inset 0 1px 10px rgba(250, 206, 88, 0.14),
+    0 -10px 36px rgba(0, 0, 0, 0.86),
+    0 0 28px -8px rgba(246, 198, 72, 0.34) !important;
+}
+
+/* Legacy WebView backdrop-filter fallbacks */
+.sami-no-backdrop .salim-ad-counter,
+.sami-legacy-android .salim-ad-counter,
+.sami-no-backdrop .salim-ad-arrow,
+.sami-legacy-android .salim-ad-arrow,
+.sami-no-backdrop .salim-ad-admin-btn,
+.sami-legacy-android .salim-ad-admin-btn,
+.sami-no-backdrop .salim-ch-search,
+.sami-legacy-android .salim-ch-search,
+.sami-no-backdrop .salim-ad-admin-backdrop,
+.sami-legacy-android .salim-ad-admin-backdrop,
+.sami-no-backdrop nav.salim-nav,
+.sami-legacy-android nav.salim-nav {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.sami-lite-graphics .salim-pkg-crown-emblem,
+.sami-legacy-android .salim-pkg-crown-emblem {
+  filter: none;
+}
+
+/* ---------- 9. RESPONSIVE MOBILE REFINEMENTS ---------- */
+@media (max-width: 480px) {
+  .salim-channels-stage {
+    padding: 10px 12px 114px !important;
+    gap: 18px;
+  }
+
+  .salim-ad-carousel {
+    border-radius: 16px;
+  }
+
+  .salim-ad-viewport {
+    height: 132px;
+    min-height: 124px;
+    max-height: 142px;
+  }
+
+  .salim-ad-content {
+    padding: 12px 44px;
+    gap: 4px;
+  }
+
+  .salim-ad-badge {
+    font-size: 0.64rem;
+  }
+
+  .salim-ad-title {
+    font-size: 0.96rem;
+  }
+
+  .salim-ad-subtitle {
+    font-size: 0.70rem;
+    line-height: 1.35;
+  }
+
+  .salim-ad-counter {
+    top: 7px;
+    right: 8px;
+    font-size: 0.60rem;
+    padding: 2px 6px;
+  }
+
+  .salim-ad-admin-btn {
+    top: 7px;
+    left: 8px;
+    min-height: 24px;
+    padding: 0 7px;
+    font-size: 0.62rem;
+  }
+
+  .salim-ad-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .salim-ad-arrow svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .salim-ad-arrow-prev { right: 6px; }
+  .salim-ad-arrow-next { left: 6px; }
+
+  .salim-ad-cta {
+    min-height: 28px;
+    padding: 0 11px;
+    font-size: 0.68rem;
+    border-radius: 8px;
+  }
+
+  .salim-pkg-panel {
+    padding: clamp(14px, 4.2vw, 20px) clamp(10px, 3vw, 14px) clamp(14px, 4vw, 18px) !important;
+    border-radius: clamp(20px, 5.5vw, 26px) !important;
+  }
+
+  .salim-pkg-panel > div:first-child {
+    gap: 8px !important;
+    padding: 0 2px 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .salim-pkg-panel .salim-pkg-chip {
+    display: none !important;
+  }
+
+  .salim-pkg-medal-emblem {
+    width: clamp(34px, 10vw, 44px);
+    height: clamp(42px, 12.5vw, 54px);
+  }
+
+  .salim-pkg-crown-emblem {
+    width: clamp(42px, 13vw, 58px);
+    height: clamp(36px, 11vw, 50px);
+  }
+
+  .salim-pkg-row {
+    padding: clamp(12px, 3.4vw, 15px) clamp(11px, 3.2vw, 14px) !important;
+    gap: 10px !important;
+    border-radius: clamp(16px, 4.5vw, 20px) !important;
+    min-height: 0 !important;
+  }
+
+  .salim-pkg-3d-icon {
+    width: clamp(50px, 14.5vw, 60px);
+    height: clamp(50px, 14.5vw, 60px);
+    border-radius: 14px;
+  }
+
+  .salim-pkg-3d-icon img.salim-pkg-3d-img {
+    border-radius: 12px;
+  }
+
+  .salim-pkg-row .text-white {
+    font-size: clamp(0.88rem, 3.7vw, 0.98rem) !important;
+    line-height: 1.38 !important;
+  }
+
+  .salim-pkg-row .font-mono.text-amber-300 {
+    font-size: clamp(1.02rem, 4.2vw, 1.16rem) !important;
+  }
+
+  .salim-pkg-cta {
+    min-height: 40px !important;
+    padding: 0 12px !important;
+    font-size: clamp(0.74rem, 3.1vw, 0.80rem) !important;
+    gap: 6px !important;
+  }
+
+  .salim-pkg-cta svg {
+    width: 21px !important;
+    height: 21px !important;
+    padding: 3.5px !important;
+  }
+
+  .salim-ch-avatar-ring {
+    width: clamp(58px, 17vw, 74px) !important;
+    height: clamp(58px, 17vw, 74px) !important;
+  }
+
+  .salim-ch-card {
+    padding: 16px 14px !important;
+    border-radius: 22px !important;
+    min-height: 110px !important;
+  }
+
+  .salim-channels-list .salim-ch-card span[title] {
+    left: 14px !important;
+    top: 16px !important;
+  }
+
+  .salim-channels-list .salim-ch-card span[title] svg {
+    width: 23px !important;
+    height: 23px !important;
+  }
+
+  .salim-ch-name {
+    font-size: 1.02rem !important;
+  }
+
+  .salim-ch-filter-btn {
+    min-height: 36px;
+    padding: 0 13px;
+    font-size: 0.76rem;
+  }
+
+  .salim-pm-spotlight {
+    padding: 18px 16px !important;
+    border-radius: 24px !important;
+    min-height: 100px;
+  }
+
+  .salim-pm-spotlight .salim-pm-icon-box {
+    width: 54px !important;
+    height: 54px !important;
+  }
+
+  .salim-pm-spotlight .salim-pm-icon-box svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .salim-pm-spotlight h3 {
+    font-size: 1.12rem !important;
+  }
+
+  .salim-pm-spotlight p {
+    font-size: 0.82rem !important;
+  }
+
+  .salim-pm-arrow-btn {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salim-ad-track,
+  .salim-ad-slide-img,
+  .salim-ad-dot::before,
+  .salim-ad-dot::after,
+  .salim-ad-arrow,
+  .salim-channels-backdrop::before,
+  .salim-pkg-panel::before,
+  .salim-pkg-row,
+  .salim-pkg-row::before,
+  .salim-pkg-row::after,
+  .salim-ch-card,
+  .salim-ch-card::before,
+  .salim-ch-card::after,
+  .salim-pm-spotlight,
+  .salim-pm-spotlight::before,
+  .salim-pm-spotlight::after,
+  body.salim-on-channels .salim-nav-dock-wrap::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.salim-channels-stage button:focus-visible,
+.salim-ch-card:focus-visible,
+.salim-pkg-row:focus-visible {
+  outline: 2px solid var(--sch-gold-ivory);
+  outline-offset: 2px;
+}
+
+/* ---------- 10. ADMIN BANNER MANAGER MODAL ---------- */
+.salim-ad-admin-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 9990;
+  background-color: rgba(4, 3, 2, 0.90);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  direction: rtl;
+  font-family: var(--sch-font-body);
+}
+
+.salim-ad-admin-modal {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #0d0b08;
+  border: 1px solid rgba(244, 214, 133, 0.44);
+  box-shadow: 0 30px 70px -16px rgba(0, 0, 0, 0.94), 0 0 40px -14px rgba(235, 184, 72, 0.28);
+  color: var(--sch-text-primary);
+}
+
+.salim-ad-admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(244, 214, 133, 0.18);
+  background: #14110c;
+}
+
+.salim-ad-admin-head h3 {
+  margin: 0;
+  font-family: var(--sch-font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--sch-gold-ivory);
+}
+
+.salim-ad-admin-head p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: var(--sch-text-muted);
+}
+
+.salim-ad-admin-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(244, 214, 133, 0.28);
+  background: rgba(255, 246, 214, 0.04);
+  color: var(--sch-gold-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.salim-ad-admin-body {
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.salim-ad-admin-alert {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.salim-ad-admin-alert.is-error {
+  background: rgba(190, 18, 60, 0.22);
+  border: 1px solid rgba(251, 113, 133, 0.5);
+  color: #ffe4e6;
+}
+
+.salim-ad-admin-alert.is-success {
+  background: rgba(5, 150, 105, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #d1fae5;
+}
+
+.salim-ad-admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.salim-ad-admin-btn-gold {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid #fff3c4;
+  background: linear-gradient(180deg, #fce79f 0%, #d9a940 100%);
+  color: var(--sch-gold-ink);
+  font-family: var(--sch-font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.salim-ad-admin-btn-gold:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.salim-ad-admin-btn-ghost {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 214, 133, 0.26);
+  background: rgba(255, 246, 214, 0.04);
+  color: var(--sch-text-primary);
+  font-family: var(--sch-font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.salim-ad-admin-btn-danger {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(159, 18, 57, 0.26);
+  color: #fecdd3;
+  font-family: var(--sch-font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.salim-ad-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.salim-ad-admin-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 15px;
+  background: #14110c;
+  border: 1px solid rgba(244, 214, 133, 0.18);
+}
+
+@media (max-width: 520px) {
+  .salim-ad-admin-item { flex-wrap: wrap; }
+}
+
+.salim-ad-admin-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(244, 214, 133, 0.28);
+  background: #090806;
+}
+
+.salim-ad-admin-item-info {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.salim-ad-admin-item-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--sch-text-primary);
+}
+
+.salim-ad-admin-item-meta {
+  font-size: 0.74rem;
+  color: var(--sch-text-muted);
+}
+
+.salim-ad-admin-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.salim-ad-admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #14110c;
+  border: 1px solid rgba(244, 214, 133, 0.24);
+}
+
+.salim-ad-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 540px) {
+  .salim-ad-admin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.salim-ad-admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.salim-ad-admin-field.is-full {
+  grid-column: 1 / -1;
+}
+
+.salim-ad-admin-field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sch-gold-light);
+}
+
+.salim-ad-admin-input,
+.salim-ad-admin-select,
+.salim-ad-admin-textarea {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 11px;
+  border: 1px solid rgba(244, 214, 133, 0.24);
+  background: #080705;
+  color: var(--sch-text-primary);
+  padding: 8px 12px;
+  font-family: var(--sch-font-body);
+  font-size: 0.84rem;
+  box-sizing: border-box;
+}
+
+.salim-ad-admin-textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.salim-ad-admin-input:focus,
+.salim-ad-admin-select:focus,
+.salim-ad-admin-textarea:focus {
+  outline: none;
+  border-color: var(--sch-gold-light);
+  box-shadow: 0 0 0 3px rgba(235, 184, 72, 0.16);
+}
+
+.salim-ad-admin-preview-box {
+  width: 100%;
+  height: 136px;
+  max-height: 148px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 214, 133, 0.30);
+  background-color: #080705;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sch-text-muted);
+  font-size: 0.78rem;
+}
+
+.salim-ad-admin-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.salim-ad-admin-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--sch-text-primary);
+  padding-top: 8px;
+}
+
+.salim-ad-admin-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+/* ---------- 10. UNREAD MESSAGES BADGE & IN-CHAT "رسائل جديدة" DIVIDER ---------- */
+.salim-ch-card.salim-ch-has-unread > div.min-w-0 > .flex.items-center.justify-between {
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+
+.salim-ch-card.salim-ch-has-unread .salim-ch-name {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.salim-ch-unread-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background-color: #10b981;
+  background-image: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  border: 1.5px solid #d1fae5;
+  color: #032117;
+  font-family: var(--sch-font-mono);
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    0 0 14px rgba(16, 185, 129, 0.72),
+    0 0 4px rgba(209, 250, 229, 0.55),
+    0 3px 10px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: schUnreadPop 260ms var(--sch-ease);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 8;
+}
+
+.salim-channels-grid .salim-ch-unread-badge {
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  margin-inline-end: auto;
+}
+
+@keyframes schUnreadPop {
+  0% { transform: scale(0.65); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.salim-ch-card.salim-ch-has-unread {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 246, 208, 0.30),
+    inset 0 2px 14px rgba(255, 232, 148, 0.16),
+    inset 0 -3px 20px rgba(0, 0, 0, 0.72),
+    0 20px 44px -14px rgba(0, 0, 0, 0.95),
+    0 0 30px -4px rgba(52, 211, 153, 0.42),
+    0 0 24px -6px rgba(245, 194, 68, 0.38) !important;
+}
+
+/* Centered "رسائل جديدة" divider inside channel chat */
+.salim-ch-new-divider {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px;
+  width: 100%;
+  margin: 14px 0 10px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+  z-index: 4;
+  animation: schUnreadPop 280ms var(--sch-ease);
+}
+
+.salim-ch-new-divider-line {
+  flex: 1 1 auto;
+  height: 1.5px;
+  min-width: 24px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 214, 133, 0) 0%,
+    rgba(244, 214, 133, 0.65) 50%,
+    rgba(52, 211, 153, 0.78) 100%
+  );
+  box-shadow: 0 0 8px rgba(244, 214, 133, 0.32);
+}
+
+.salim-ch-new-divider-line:last-child {
+  background: linear-gradient(
+    90deg,
+    rgba(52, 211, 153, 0.78) 0%,
+    rgba(244, 214, 133, 0.65) 50%,
+    rgba(244, 214, 133, 0) 100%
+  );
+}
+
+.salim-ch-new-divider-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background-color: #091310;
+  background-image: linear-gradient(180deg, rgba(16, 48, 38, 0.96) 0%, rgba(8, 22, 18, 0.98) 100%);
+  border: 1.5px solid rgba(52, 211, 153, 0.78);
+  box-shadow:
+    0 0 18px rgba(16, 185, 129, 0.42),
+    inset 0 1px 0 rgba(255, 246, 208, 0.28),
+    0 6px 18px rgba(0, 0, 0, 0.72);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.salim-ch-new-divider-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.95);
+  flex-shrink: 0;
+}
+
+.salim-ch-new-divider-text {
+  font-family: var(--sch-font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #ecfdf5;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+
+.salim-ch-new-divider-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fce79f 0%, #d9a940 100%);
+  color: #140d02;
+  font-family: var(--sch-font-mono);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 8px rgba(244, 200, 90, 0.55);
+}
+
+/* ---------- 12. UNIVERSAL PHONE SCALING & ROYAL BLACK/GOLD HARMONY LOCK ---------- */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Guarantee unified Royal Black & Gold on ALL WebViews (including gpu-safe & legacy-android) */
+.sami-legacy-android .salim-pkg-panel,
+.sami-gpu-safe .salim-pkg-panel,
+.salim-channels-stage .salim-pkg-panel {
+  background-color: #0b0805 !important;
+  background-image: linear-gradient(158deg, #1b140b 0%, #0a0805 56%, #140f08 100%) !important;
+  border-color: rgba(246, 206, 104, 0.58) !important;
+}
+
+.sami-legacy-android .salim-pkg-row,
+.sami-gpu-safe .salim-pkg-row,
+.salim-channels-stage .salim-pkg-row {
+  background-color: #0f0b06 !important;
+  background-image: linear-gradient(148deg, #1f170c 0%, #0c0906 54%, #18120a 100%) !important;
+  border-color: rgba(246, 206, 104, 0.50) !important;
+}
+
+.sami-legacy-android .salim-pkg-row-highlight,
+.sami-gpu-safe .salim-pkg-row-highlight,
+.salim-channels-stage .salim-pkg-row-highlight {
+  background-color: #140f08 !important;
+  background-image: linear-gradient(148deg, #281d0e 0%, #0e0b06 54%, #1e160b 100%) !important;
+  border-color: rgba(255, 224, 134, 0.74) !important;
+}
+
+/* Adaptive layout for Subscription Package Cards on all phones (zero title truncation!) */
+@media (max-width: 540px) {
+  .salim-pkg-panel > div:first-child {
+    align-items: center !important;
+    gap: clamp(6px, 2.2vw, 10px) !important;
+  }
+
+  .salim-pkg-panel > div:first-child > .flex {
+    gap: clamp(6px, 2.2vw, 10px) !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .salim-pkg-panel > div:first-child h3 {
+    font-size: clamp(0.88rem, 3.85vw, 1.08rem) !important;
+    line-height: 1.32 !important;
+    text-align: right;
+  }
+
+  .salim-pkg-panel > div:first-child p {
+    font-size: clamp(0.68rem, 2.7vw, 0.78rem) !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  .salim-pkg-row,
+  .salim-pkg-row-highlight {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: clamp(10px, 3vw, 12px) !important;
+    padding: clamp(12px, 3.4vw, 15px) clamp(12px, 3.4vw, 15px) !important;
+    min-height: 0 !important;
+  }
+
+  .salim-pkg-row > div:first-child {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: clamp(10px, 3vw, 13px) !important;
+  }
+
+  .salim-pkg-row > div:first-child .truncate,
+  .salim-pkg-row .text-white {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+  }
+
+  .salim-pkg-row .tabular-nums {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px 8px !important;
+    margin-top: 6px !important;
+  }
+
+  .salim-pkg-row .salim-pkg-cta {
+    width: 100% !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+    border-radius: 13px !important;
+    justify-content: center !important;
+    font-size: clamp(0.76rem, 3.2vw, 0.84rem) !important;
+  }
+}
+
+/* Keep comfortable single-row layout on wider screens / tablets */
+@media (min-width: 541px) {
+  .salim-pkg-row,
+  .salim-pkg-row-highlight {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+
+  .salim-pkg-row > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .salim-pkg-row .text-white {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+
+/* Compact extra-small phones (320px–355px) */
+@media (max-width: 355px) {
+  .salim-pkg-medal-emblem {
+    width: 32px !important;
+    height: 40px !important;
+  }
+
+  .salim-pkg-crown-emblem {
+    width: 38px !important;
+    height: 32px !important;
+  }
+
+  .salim-pkg-3d-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 13px !important;
+  }
+
+  .salim-ch-card {
+    padding: 13px 11px !important;
+    border-radius: 18px !important;
+  }
+}
+
+
+
+
+/* =====================================================================
+   Quick Trade Signal Template Builder (Owner Salim & salim00 only)
+   ===================================================================== */
+.salim-trade-tpl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: #fde68a;
+  background: linear-gradient(145deg, rgba(217, 165, 42, 0.24) 0%, rgba(28, 20, 8, 0.94) 100%);
+  border: 1px solid rgba(234, 179, 8, 0.62);
+  box-shadow: 0 2px 10px rgba(217, 165, 42, 0.16);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.salim-trade-tpl-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(251, 191, 36, 0.9);
+  background: linear-gradient(145deg, rgba(234, 179, 8, 0.34) 0%, rgba(36, 26, 10, 0.96) 100%);
+}
+
+.salim-trade-tpl-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.salim-trade-tpl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.salim-tpl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  background: rgba(5, 4, 2, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 10px 18px;
+  font-family: 'Cairo', sans-serif;
+}
+
+@media (min-width: 640px) {
+  .salim-tpl-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.salim-tpl-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  color: #f8fafc;
+  background: linear-gradient(165deg, #1a1309 0%, #0d0a06 55%, #161008 100%);
+  border: 1.5px solid rgba(218, 174, 72, 0.56);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 28px rgba(217, 165, 42, 0.14);
+}
+
+.salim-tpl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px 11px;
+  background: linear-gradient(90deg, rgba(217, 165, 42, 0.16) 0%, rgba(18, 13, 7, 0.92) 100%);
+  border-bottom: 1px solid rgba(218, 174, 72, 0.28);
+  flex-shrink: 0;
+}
+
+.salim-tpl-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.salim-tpl-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #fde68a;
+  line-height: 1.25;
+}
+
+.salim-tpl-subtitle {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.salim-tpl-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(218, 174, 72, 0.32);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.salim-tpl-close:hover {
+  background: rgba(218, 174, 72, 0.18);
+  color: #fde68a;
+}
+
+.salim-tpl-body {
+  padding: 12px 14px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.salim-tpl-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fcd34d;
+}
+
+.salim-tpl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.salim-tpl-chip {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(218, 174, 72, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e5e7eb;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', 'Cairo', sans-serif;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.salim-tpl-chip.is-active {
+  background: linear-gradient(135deg, #f3d274 0%, #c99223 100%);
+  border-color: #fde68a;
+  color: #120d05;
+  box-shadow: 0 2px 10px rgba(217, 165, 42, 0.35);
+}
+
+.salim-tpl-custom-sym {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid rgba(218, 174, 72, 0.24);
+  background: rgba(9, 7, 4, 0.85);
+  color: #f8fafc;
+  font-size: 12px;
+  padding: 7px 11px;
+  outline: none;
+}
+
+.salim-tpl-custom-sym:focus {
+  border-color: #fbbf24;
+}
+
+.salim-tpl-dir-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.salim-tpl-dir-btn {
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.salim-tpl-buy.is-active {
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  border-color: #6ee7b7;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.salim-tpl-sell.is-active {
+  background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+  border-color: #fda4af;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+}
+
+.salim-tpl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.salim-tpl-field-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.salim-tpl-input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 11px;
+  border: 1px solid rgba(218, 174, 72, 0.3);
+  background: #0b0804;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 9px 10px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.salim-tpl-input:focus {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.18);
+}
+
+.salim-tpl-input.is-entry {
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  font-size: 16px;
+}
+
+.salim-tpl-input.is-stop {
+  border-color: rgba(244, 63, 94, 0.48);
+  color: #fecdd3;
+}
+
+.salim-tpl-input.is-stop:focus {
+  border-color: #fb7185;
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.18);
+}
+
+.salim-tpl-input.is-invalid {
+  border-color: #f43f5e !important;
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
+}
+
+.salim-tpl-tp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.salim-tpl-stop-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+}
+
+.salim-tpl-open-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(218, 174, 72, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.salim-tpl-open-toggle input[type="checkbox"] {
+  accent-color: #eab308;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.salim-tpl-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.salim-tpl-clear-btn {
+  border: none;
+  background: transparent;
+  color: #fda4af;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.salim-tpl-preview {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(218, 174, 72, 0.45);
+  background: rgba(7, 5, 2, 0.92);
+  color: #fef3c7;
+  font-family: 'JetBrains Mono', 'Cairo', monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  text-align: left;
+}
+
+.salim-tpl-feedback {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fde68a;
+  min-height: 16px;
+  text-align: center;
+}
+
+.salim-tpl-footer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 13px;
+  border-top: 1px solid rgba(218, 174, 72, 0.24);
+  background: rgba(12, 9, 5, 0.96);
+  flex-shrink: 0;
+}
+
+.salim-tpl-btn-primary {
+  flex: 1.3;
+  padding: 10px 10px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #f3d274 0%, #d39f31 60%, #a87618 100%);
+  color: #140e04;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.salim-tpl-btn-send {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.salim-tpl-btn-copy {
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(218, 174, 72, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .salim-trade-tpl-btn {
+    padding: 8px;
+  }
+  .salim-tpl-stop-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .salim-tpl-tp-grid {
+    gap: 6px;
+  }
+  .salim-tpl-input {
+    font-size: 13.5px;
+    padding: 8px 6px;
+  }
+}
+
+/* ---------- 13. COMPACT CHANNELS VIEWPORT OPTIMIZATION (NO EXCESS SCROLL) ---------- */
+.salim-channels-stage {
+  padding: 8px 10px 92px !important;
+  gap: 10px !important;
+}
+
+@media (min-width: 680px) {
+  .salim-channels-stage {
+    padding: 12px 18px 98px !important;
+    gap: 12px !important;
+  }
+}
+
+/* Compact Banner Carousel */
+.salim-ad-carousel-shell {
+  gap: 4px !important;
+}
+
+.salim-ad-carousel {
+  border-radius: 14px !important;
+}
+
+.salim-ad-viewport {
+  height: 100px !important;
+  min-height: 92px !important;
+  max-height: 108px !important;
+}
+
+@media (max-width: 480px) {
+  .salim-ad-viewport {
+    height: 88px !important;
+    min-height: 82px !important;
+    max-height: 94px !important;
+  }
+}
+
+@media (min-width: 720px) {
+  .salim-ad-viewport {
+    height: 118px !important;
+    min-height: 110px !important;
+    max-height: 124px !important;
+  }
+}
+
+.salim-ad-content {
+  padding: 8px 36px !important;
+  gap: 2px !important;
+}
+
+@media (min-width: 720px) {
+  .salim-ad-content {
+    padding: 10px 52px !important;
+    gap: 3px !important;
+  }
+}
+
+.salim-ad-badge {
+  font-size: 0.58rem !important;
+  gap: 4px !important;
+}
+
+.salim-ad-badge::before {
+  width: 11px !important;
+  height: 1.5px !important;
+}
+
+.salim-ad-title {
+  font-size: clamp(0.80rem, 2.1vw, 1.08rem) !important;
+  line-height: 1.2 !important;
+}
+
+.salim-ad-subtitle {
+  font-size: 0.62rem !important;
+  line-height: 1.28 !important;
+  -webkit-line-clamp: 1 !important;
+}
+
+@media (min-width: 720px) {
+  .salim-ad-subtitle {
+    font-size: 0.72rem !important;
+  }
+}
+
+.salim-ad-cta {
+  min-height: 24px !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  font-size: 0.62rem !important;
+  margin-top: 2px !important;
+  gap: 4px !important;
+}
+
+.salim-ad-cta svg {
+  width: 11px !important;
+  height: 11px !important;
+}
+
+.salim-ad-arrow {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 7px !important;
+}
+
+.salim-ad-arrow svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.salim-ad-arrow-prev { right: 5px !important; }
+.salim-ad-arrow-next { left: 5px !important; }
+
+.salim-ad-counter {
+  top: 5px !important;
+  right: 6px !important;
+  font-size: 0.56rem !important;
+  padding: 1px 6px !important;
+  border-radius: 6px !important;
+}
+
+.salim-ad-admin-btn {
+  top: 5px !important;
+  left: 6px !important;
+  min-height: 22px !important;
+  padding: 0 6px !important;
+  font-size: 0.58rem !important;
+  border-radius: 6px !important;
+}
+
+.salim-ad-pagination {
+  min-height: 10px !important;
+  gap: 4px !important;
+}
+
+.salim-ad-dot {
+  height: 10px !important;
+}
+
+/* Compact Subscription Packages Card */
+.salim-channels-stage .salim-pkg-panel {
+  border-radius: 18px !important;
+  padding: 10px 10px 10px !important;
+}
+
+@media (min-width: 680px) {
+  .salim-channels-stage .salim-pkg-panel {
+    border-radius: 20px !important;
+    padding: 12px 14px 12px !important;
+  }
+}
+
+.salim-channels-stage .salim-pkg-panel > div:first-child {
+  padding: 0 2px 8px !important;
+  margin-bottom: 8px !important;
+  gap: 6px !important;
+}
+
+.salim-channels-stage .salim-pkg-panel > div:first-child > .flex {
+  gap: 7px !important;
+}
+
+.salim-channels-stage .salim-pkg-panel > div:first-child h3 {
+  font-size: clamp(0.74rem, 3vw, 0.96rem) !important;
+  line-height: 1.25 !important;
+}
+
+.salim-channels-stage .salim-pkg-panel > div:first-child p {
+  font-size: clamp(0.58rem, 2.2vw, 0.68rem) !important;
+  margin: 1px 0 0 !important;
+  line-height: 1.26 !important;
+}
+
+.salim-channels-stage .salim-pkg-panel .salim-pkg-chip {
+  padding: 2px 7px !important;
+  font-size: 0.62rem !important;
+  border-radius: 7px !important;
+}
+
+.salim-channels-stage .salim-pkg-medal-emblem {
+  width: 28px !important;
+  height: 34px !important;
+}
+
+.salim-channels-stage .salim-pkg-crown-emblem {
+  width: 34px !important;
+  height: 28px !important;
+}
+
+@media (min-width: 680px) {
+  .salim-channels-stage .salim-pkg-medal-emblem {
+    width: 34px !important;
+    height: 40px !important;
+  }
+  .salim-channels-stage .salim-pkg-crown-emblem {
+    width: 44px !important;
+    height: 36px !important;
+  }
+}
+
+/* Compact Packages Grid (keeps rows sleek & tight on every screen) */
+.salim-channels-stage .salim-pkg-panel > div.space-y-2 {
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+@media (min-width: 620px) {
+  .salim-channels-stage .salim-pkg-panel > div.space-y-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+@media (min-width: 1020px) {
+  .salim-channels-stage .salim-pkg-panel > div.space-y-2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+.salim-channels-stage .salim-pkg-panel > div.space-y-2 > .salim-pkg-row:last-child:nth-child(odd) {
+  grid-column: auto !important;
+  padding: 7px 9px !important;
+}
+
+/* Compact Horizontal Package Row (even on phones — eliminates tall stacked cards) */
+.salim-channels-stage .salim-pkg-row,
+.salim-channels-stage .salim-pkg-row-highlight {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 50px !important;
+  padding: 6px 9px !important;
+  gap: 7px !important;
+  border-radius: 13px !important;
+}
+
+.salim-channels-stage .salim-pkg-row > div:first-child {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+
+.salim-channels-stage .salim-pkg-3d-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  padding: 1.5px !important;
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.8), 0 0 10px -4px rgba(242, 192, 68, 0.42) !important;
+}
+
+@media (min-width: 680px) {
+  .salim-channels-stage .salim-pkg-3d-icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 11px !important;
+  }
+}
+
+.salim-channels-stage .salim-pkg-3d-icon img.salim-pkg-3d-img {
+  border-radius: 8.5px !important;
+}
+
+.salim-channels-stage .salim-pkg-thumb {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+}
+
+.salim-channels-stage .salim-pkg-row .text-white {
+  font-size: clamp(0.70rem, 2.7vw, 0.80rem) !important;
+  line-height: 1.2 !important;
+}
+
+.salim-channels-stage .salim-pkg-row .tabular-nums {
+  gap: 4px 6px !important;
+  margin-top: 2px !important;
+  font-size: 0.62rem !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+
+.salim-channels-stage .salim-pkg-row .font-mono.text-amber-300 {
+  font-size: clamp(0.80rem, 2.9vw, 0.94rem) !important;
+}
+
+.salim-channels-stage .salim-pkg-row .text-slate-300 {
+  font-size: 0.62rem !important;
+}
+
+.salim-channels-stage .salim-pkg-row .salim-pkg-status-open,
+.salim-channels-stage .salim-pkg-row .salim-pkg-status-closed {
+  padding: 1px 6px !important;
+  font-size: 0.56rem !important;
+  gap: 3px !important;
+}
+
+.salim-channels-stage .salim-pkg-row .salim-pkg-status-open::before {
+  width: 4.5px !important;
+  height: 4.5px !important;
+}
+
+.salim-channels-stage .salim-pkg-row span.bg-gradient-to-b.from-amber-300 {
+  padding: 1px 5px !important;
+  font-size: 0.55rem !important;
+  border-radius: 5px !important;
+}
+
+.salim-channels-stage .salim-pkg-row .salim-pkg-cta {
+  width: auto !important;
+  min-height: 29px !important;
+  height: 29px !important;
+  padding: 0 9px !important;
+  border-radius: 9px !important;
+  font-size: 0.64rem !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+.salim-channels-stage .salim-pkg-row .salim-pkg-cta svg {
+  width: 15px !important;
+  height: 15px !important;
+  padding: 2.5px !important;
+}
+
+/* Compact Channels Section Header & View Toggle / Icons */
+.salim-channels-stage > .flex.items-center.justify-between.pt-1 {
+  padding: 2px 2px 7px !important;
+  gap: 8px !important;
+}
+
+.salim-channels-stage .salim-ch-section-icon {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+}
+
+.salim-channels-stage .salim-ch-tv-svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.salim-channels-stage > .flex.items-center.justify-between.pt-1 h2 {
+  font-size: clamp(0.94rem, 2.5vw, 1.16rem) !important;
+  line-height: 1.2 !important;
+}
+
+.salim-channels-stage > .flex.items-center.justify-between.pt-1 > .flex.items-center.gap-2.shrink-0 {
+  padding: 2px !important;
+  gap: 2px !important;
+  border-radius: 9px !important;
+}
+
+.salim-channels-stage .salim-ch-view-toggle {
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 8px !important;
+  border-radius: 7px !important;
+  font-size: 0.64rem !important;
+  gap: 4px !important;
+}
+
+.salim-channels-stage .salim-ch-view-toggle svg {
+  width: 12px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.salim-channels-stage .salim-ch-count-badge {
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 7px !important;
+  font-size: 0.64rem !important;
+}
+
+/* Compact Filter Tabs */
+.salim-channels-stage .salim-ch-filter-bar {
+  gap: 5px !important;
+  padding: 0 !important;
+}
+
+.salim-channels-stage .salim-ch-filter-btn {
+  min-height: 27px !important;
+  height: 27px !important;
+  padding: 0 9px !important;
+  border-radius: 8px !important;
+  font-size: 0.65rem !important;
+  gap: 4px !important;
+}
+
+.salim-channels-stage .salim-ch-filter-count {
+  font-size: 0.58rem !important;
+}
+
+/* Compact Search Bar & Icons */
+.salim-channels-stage .salim-ch-search {
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 2px 10px 2px 4px !important;
+  border-radius: 11px !important;
+  gap: 6px !important;
+}
+
+.salim-channels-stage .salim-ch-search input {
+  font-size: 0.76rem !important;
+  line-height: 1.2 !important;
+}
+
+.salim-channels-stage .salim-ch-search button {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.salim-channels-stage .salim-ch-search button svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.salim-channels-stage .salim-ch-search-icon-frame {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+}
+
+.salim-channels-stage .salim-ch-search-icon-frame svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+/* Compact Channel Cards (List & Grid Views) */
+.salim-channels-stage .salim-channels-list {
+  display: grid !important;
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+
+@media (min-width: 560px) {
+  .salim-channels-stage .salim-channels-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+@media (min-width: 980px) {
+  .salim-channels-stage .salim-channels-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+.salim-channels-stage .salim-channels-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+
+@media (min-width: 680px) {
+  .salim-channels-stage .salim-channels-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+@media (min-width: 1020px) {
+  .salim-channels-stage .salim-channels-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+.salim-channels-stage .salim-ch-card,
+.salim-channels-stage .salim-ch-card-featured,
+.salim-channels-stage .salim-ch-card-emerald,
+.salim-channels-stage .salim-ch-card-warm {
+  min-height: 58px !important;
+  border-radius: 15px !important;
+  padding: 8px 10px !important;
+  gap: 9px !important;
+}
+
+.salim-channels-stage .salim-ch-card-clip {
+  border-radius: 14px !important;
+}
+
+.salim-channels-stage .salim-ch-avatar-ring {
+  width: 44px !important;
+  height: 44px !important;
+  padding: 2px !important;
+}
+
+.salim-channels-stage .salim-channels-grid .salim-ch-card {
+  min-height: 56px !important;
+  padding: 8px 8px !important;
+  gap: 7px !important;
+}
+
+.salim-channels-stage .salim-channels-grid .salim-ch-avatar-ring {
+  width: 38px !important;
+  height: 38px !important;
+  padding: 2px !important;
+}
+
+.salim-channels-stage .salim-channels-list .salim-ch-card > div.min-w-0 {
+  padding-left: 26px !important;
+  gap: 2px !important;
+}
+
+.salim-channels-stage .salim-ch-name {
+  font-size: 0.80rem !important;
+  line-height: 1.24 !important;
+}
+
+.salim-channels-stage .salim-channels-grid .salim-ch-name {
+  font-size: 0.72rem !important;
+}
+
+.salim-channels-stage .salim-channels-list .salim-ch-card span[title] {
+  left: 9px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.salim-channels-stage .salim-channels-list .salim-ch-card:hover span[title] {
+  transform: translateY(-50%) scale(1.08) !important;
+}
+
+.salim-channels-stage .salim-channels-list .salim-ch-card span[title] svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.salim-channels-stage .salim-channels-grid .salim-ch-card span[title] svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+.salim-channels-stage .salim-ch-card .tabular-nums {
+  font-size: 0.68rem !important;
+  gap: 4px !important;
+}
+
+.salim-channels-stage .salim-ch-card .tabular-nums svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.salim-channels-stage .salim-ch-active-glow {
+  padding: 1px 8px !important;
+  font-size: 0.60rem !important;
+  border-width: 1px !important;
+}
+
+.salim-channels-stage .salim-ch-card .text-amber-200,
+.salim-channels-stage .salim-ch-card .text-emerald-300 {
+  font-size: 0.64rem !important;
+}
+
+.salim-channels-stage .salim-ch-unread-badge {
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  font-size: 0.62rem !important;
+}
+
+/* Compact Private Message Concierge Card */
+.salim-channels-stage .salim-pm-spotlight {
+  min-height: 58px !important;
+  border-radius: 16px !important;
+  padding: 8px 12px !important;
+}
+
+.salim-channels-stage .salim-pm-spotlight .salim-pm-icon-box {
+  width: 38px !important;
+  height: 38px !important;
+}
+
+.salim-channels-stage .salim-pm-spotlight .salim-pm-icon-box svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+.salim-channels-stage .salim-pm-spotlight h3 {
+  font-size: 0.86rem !important;
+}
+
+.salim-channels-stage .salim-pm-spotlight p {
+  font-size: 0.66rem !important;
+}
+
+.salim-channels-stage .salim-pm-arrow-btn {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.salim-channels-stage .salim-pm-arrow-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+@media (max-width: 380px) {
+  .salim-channels-stage .salim-ch-view-toggle span {
+    display: none !important;
+  }
+  .salim-channels-stage .salim-ch-view-toggle {
+    width: 26px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  .salim-channels-stage .salim-pkg-row .salim-pkg-cta {
+    padding: 0 7px !important;
+    font-size: 0.60rem !important;
+  }
+}
+
+/* Always display the user's real uploaded channel images without medallion/crest overlays */
+.salim-channels-stage .salim-ch-avatar-ring > img:not(.salim-ch-medallion-img) {
+  position: relative !important;
+  z-index: 20 !important;
+  opacity: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 9999px !important;
+}
+
+.salim-channels-stage .salim-ch-avatar-ring .salim-ch-medallion-img,
+.salim-channels-stage .salim-ch-avatar-ring .salim-ch-crest-svg {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+
