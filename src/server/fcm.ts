@@ -12,6 +12,7 @@ import {
   getChannelById,
   getAllUsersList,
   isChannelOpenPublic,
+  FIRESTORE_QUOTA_COOLDOWN_MS,
   isFirestoreRestBackoffActive,
   handleFirestoreQuotaOrError,
 } from './db.ts';
@@ -1849,12 +1850,35 @@ export function stopFirestorePushWatcher(): void {
   clearFirestoreWatcherListeners();
 }
 
-function scheduleWatcherRestart(reason: string) {
+let watcherQuotaCooldownLoggedAt = 0;
+
+function isQuotaExhaustedErr(err: unknown): boolean {
+  const anyErr = err as any;
+  const code = String(anyErr?.code ?? '').toLowerCase();
+  const msg = String(anyErr?.message ?? err ?? '').toLowerCase();
+  return (
+    code === 'resource-exhausted' ||
+    code === '8' ||
+    msg.includes('quota') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('free daily read units') ||
+    msg.includes('429')
+  );
+}
+
+function scheduleWatcherRestart(reason: string, customDelayMs?: number) {
   if (!firestoreWatcherStarted) return;
   if (watcherRestartTimer) return;
-  watcherRestartAttempts += 1;
-  const delayMs = Math.min(30_000, 3_000 * watcherRestartAttempts);
-  console.warn(`[Salim FCM Watcher] Scheduling listener recovery in ${delayMs}ms (${reason})`);
+  let delayMs: number;
+  if (typeof customDelayMs === 'number' && customDelayMs > 0) {
+    delayMs = customDelayMs;
+  } else {
+    watcherRestartAttempts += 1;
+    delayMs = Math.min(30_000, 3_000 * watcherRestartAttempts);
+  }
+  if (reason !== 'quota_cooldown') {
+    console.warn(`[Salim FCM Watcher] Scheduling listener recovery in ${delayMs}ms (${reason})`);
+  }
   watcherRestartTimer = setTimeout(() => {
     watcherRestartTimer = null;
     if (!firestoreWatcherStarted) return;
@@ -1865,6 +1889,25 @@ function scheduleWatcherRestart(reason: string) {
   if (typeof watcherRestartTimer.unref === 'function') {
     watcherRestartTimer.unref();
   }
+}
+
+function handleWatcherListenerError(listenerLabel: string, reason: string, err: unknown) {
+  if (isQuotaExhaustedErr(err)) {
+    const now = Date.now();
+    if (now - watcherQuotaCooldownLoggedAt >= FIRESTORE_QUOTA_COOLDOWN_MS) {
+      watcherQuotaCooldownLoggedAt = now;
+      handleFirestoreQuotaOrError(err, 'fcm_watcher', listenerLabel);
+      console.warn(
+        `[Salim FCM Watcher] Pausing Firestore real-time listeners for ${Math.round(FIRESTORE_QUOTA_COOLDOWN_MS / 60000)}m due to daily read quota limit. Local disk push queue remains active.`
+      );
+    }
+    firestoreWatcherMode = 'inactive';
+    clearFirestoreWatcherListeners();
+    scheduleWatcherRestart('quota_cooldown', FIRESTORE_QUOTA_COOLDOWN_MS);
+    return;
+  }
+  console.warn(`[Salim FCM Watcher] ${listenerLabel} error:`, (err as any)?.message || err);
+  scheduleWatcherRestart(reason);
 }
 
 async function migrateLegacyLocalFilesToFirestoreIfReady(): Promise<void> {
@@ -1961,8 +2004,9 @@ function handlePendingNotificationDoc(notifId: string, d: any) {
 
 async function runWatcherSweep(watcherDb: any) {
   try {
-    await syncOutboxFromFirestore();
     await processPushOutbox();
+    if (isFirestoreRestBackoffActive()) return;
+    await syncOutboxFromFirestore();
     if (!watcherDb) return;
     const snap = await watcherDb
       .collection(NOTIFICATIONS_COLLECTION)
@@ -1973,6 +2017,10 @@ async function runWatcherSweep(watcherDb: any) {
       handlePendingNotificationDoc(String(d?.id || doc.id), d);
     });
   } catch (err: any) {
+    if (isQuotaExhaustedErr(err)) {
+      handleWatcherListenerError('Periodic sweep', 'sweep_quota', err);
+      return;
+    }
     console.warn('[Salim FCM Watcher] Periodic sweep notice:', err?.message || err);
   }
 }
@@ -1983,12 +2031,29 @@ export async function startFirestorePushWatcher(): Promise<void> {
   loadSubscriptionsFromDisk();
   loadOutboxFromDisk();
 
+  if (isFirestoreRestBackoffActive()) {
+    firestoreWatcherMode = 'inactive';
+    scheduleWatcherRestart('quota_cooldown', FIRESTORE_QUOTA_COOLDOWN_MS);
+    return;
+  }
+
   firestoreAdminWritable = await probeAdminFirestoreAccess();
+  if (isFirestoreRestBackoffActive()) {
+    firestoreWatcherMode = 'inactive';
+    scheduleWatcherRestart('quota_cooldown', FIRESTORE_QUOTA_COOLDOWN_MS);
+    return;
+  }
   await ensureVapidKeysFromFirestore();
   await migrateLegacyLocalFilesToFirestoreIfReady();
   await syncSubscriptionsFromFirestore();
   await syncPrefsFromFirestore(true);
   await syncOutboxFromFirestore(true);
+
+  if (isFirestoreRestBackoffActive()) {
+    firestoreWatcherMode = 'inactive';
+    scheduleWatcherRestart('quota_cooldown', FIRESTORE_QUOTA_COOLDOWN_MS);
+    return;
+  }
 
   const adminDb = firestoreAdminWritable ? getAdminFirestore() : null;
   const watcherDb: any = adminDb || firestoreClient;
@@ -2073,8 +2138,7 @@ export async function startFirestorePushWatcher(): Promise<void> {
           }
         },
         (err: Error) => {
-          console.warn('[Salim FCM Watcher] Device token listener error:', err?.message || err);
-          scheduleWatcherRestart('token_listener_error');
+          handleWatcherListenerError('Device token listener', 'token_listener_error', err);
         }
       );
     firestoreWatcherUnsubs.push(unsubTokens);
@@ -2094,8 +2158,7 @@ export async function startFirestorePushWatcher(): Promise<void> {
           }
         },
         (err: Error) => {
-          console.warn('[Salim FCM Watcher] Pending notifications listener error:', err?.message || err);
-          scheduleWatcherRestart('pending_listener_error');
+          handleWatcherListenerError('Pending notifications listener', 'pending_listener_error', err);
         }
       );
     firestoreWatcherUnsubs.push(unsubPending);
@@ -2148,8 +2211,7 @@ export async function startFirestorePushWatcher(): Promise<void> {
           }
         },
         (err: Error) => {
-          console.warn('[Salim FCM Watcher] Channel messages fallback error:', err?.message || err);
-          scheduleWatcherRestart('channel_listener_error');
+          handleWatcherListenerError('Channel messages fallback', 'channel_listener_error', err);
         }
       );
     firestoreWatcherUnsubs.push(unsubChannelMsgs);
@@ -2203,8 +2265,7 @@ export async function startFirestorePushWatcher(): Promise<void> {
           }
         },
         (err: Error) => {
-          console.warn('[Salim FCM Watcher] Private messages fallback error:', err?.message || err);
-          scheduleWatcherRestart('private_listener_error');
+          handleWatcherListenerError('Private messages fallback', 'private_listener_error', err);
         }
       );
     firestoreWatcherUnsubs.push(unsubPrivateMsgs);

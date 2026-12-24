@@ -2162,8 +2162,16 @@ body.salim-ch-bgs-ready .salim-pm-spotlight::before {
 }
 
 /* ---------- 8. BOTTOM NAV DOCK — ROYAL DOUBLE GOLD FRAME & SILK BACKDROP ---------- */
-body.salim-on-channels .salim-nav-dock-wrap {
-  position: sticky;
+body.salim-on-channels .salim-nav-dock-wrap,
+body.salim-on-channels .salim-nav-dock {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 50 !important;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
   background: linear-gradient(180deg, rgba(4, 3, 2, 0) 0%, rgba(8, 6, 3, 0.78) 46%, rgba(6, 5, 3, 0.96) 100%) !important;
 }
 
@@ -4106,7 +4114,7 @@ body {
   }
 }
 
-/* Always display the user's real uploaded channel images without medallion/crest overlays */
+/* Always display the user's real uploaded channel images immediately without stock medallion/crest overlays */
 .salim-channels-stage .salim-ch-avatar-ring > img:not(.salim-ch-medallion-img) {
   position: relative !important;
   z-index: 20 !important;
@@ -4115,7 +4123,32 @@ body {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
+  object-position: center !important;
   border-radius: 9999px !important;
+}
+
+.salim-channels-stage .salim-ch-avatar-ring > img.salim-ch-uploaded-img {
+  position: absolute !important;
+  top: 3px !important;
+  right: 3px !important;
+  bottom: 3px !important;
+  left: 3px !important;
+  inset: 3px !important;
+  width: calc(100% - 6px) !important;
+  height: calc(100% - 6px) !important;
+  z-index: 25 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 9999px !important;
+  background-color: #070503 !important;
+  pointer-events: none !important;
+}
+
+.salim-channels-stage .salim-ch-avatar-ring > img.salim-ch-uploaded-img.is-portrait-poster {
+  object-position: center 42% !important;
 }
 
 .salim-channels-stage .salim-ch-avatar-ring .salim-ch-medallion-img,
@@ -4123,6 +4156,11 @@ body {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
+}
+
+/* Ensure fixed bottom control dock never hides behind scrolling and never overlaps the last card */
+.salim-channels-stage {
+  padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 

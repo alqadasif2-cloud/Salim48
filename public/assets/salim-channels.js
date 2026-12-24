@@ -606,6 +606,30 @@
     return 'default';
   }
 
+  var UPLOADED_CHANNEL_IMAGES_BY_ID = {
+    channel_1794796754197_tt9n7: '/assets/channel-uploads/general.jpg',
+    channel_1794797942191_wzclo: '/assets/channel-uploads/vip.jpg',
+    channel_1794801890515_2k4f1: '/assets/channel-uploads/scalping.jpg',
+    channel_1794802311316_uz1mr: '/assets/channel-uploads/journey.jpg',
+    channel_1795322422834_dpn0p: '/assets/channel-uploads/gold.jpg',
+    general_trading: '/assets/channel-uploads/general.jpg',
+    signals_vip: '/assets/channel-uploads/vip.jpg',
+  };
+
+  function pickChannelUploadedImageUrl(name, chId) {
+    var idKey = String(chId || '').trim();
+    if (idKey && UPLOADED_CHANNEL_IMAGES_BY_ID[idKey]) {
+      return UPLOADED_CHANNEL_IMAGES_BY_ID[idKey];
+    }
+    var lower = String(name || '').toLowerCase();
+    if (lower.indexOf('vip') !== -1 || lower.indexOf('أسبوعي') !== -1 || lower.indexOf('اسبوعي') !== -1) return '/assets/channel-uploads/vip.jpg';
+    if (lower.indexOf('scalp') !== -1 || lower.indexOf('سكالب') !== -1) return '/assets/channel-uploads/scalping.jpg';
+    if (lower.indexOf('gold') !== -1 || lower.indexOf('ذهب') !== -1) return '/assets/channel-uploads/gold.jpg';
+    if (lower.indexOf('عام') !== -1 || lower.indexOf('general') !== -1 || lower.indexOf('دردشة') !== -1) return '/assets/channel-uploads/general.jpg';
+    if (lower.indexOf('3000') !== -1 || lower.indexOf('٣٠٠٠') !== -1 || lower.indexOf('رحل') !== -1) return '/assets/channel-uploads/journey.jpg';
+    return '';
+  }
+
   function pickChannelMedallionUrl(name) {
     var lower = String(name || '').toLowerCase();
     if (lower.indexOf('vip') !== -1) return '/assets/ch-medallions/vip-opt.jpg';
@@ -1967,13 +1991,35 @@
       if (ring && ring.getAttribute('data-salim-ch-theme') !== chTheme) {
         ring.setAttribute('data-salim-ch-theme', chTheme);
       }
-      // Always preserve the user's real uploaded channel images (never cover with stock medallions/crests).
+      // Restore the user's real uploaded channel images immediately without waiting for slow/stale remote media fetches.
       if (ring) {
         var oldMed = ring.querySelectorAll('img.salim-ch-medallion-img[' + ENH_ATTR + '="1"], .salim-ch-crest-svg[' + ENH_ATTR + '="1"]');
         for (var m = 0; m < oldMed.length; m++) {
           if (oldMed[m].parentNode) oldMed[m].parentNode.removeChild(oldMed[m]);
         }
         ring.style.position = 'relative';
+        var chIdAttr = card.getAttribute('data-salim-ch-id') || '';
+        var uploadedUrl = pickChannelUploadedImageUrl(chName, chIdAttr);
+        var existingUploaded = ring.querySelector('img.salim-ch-uploaded-img[' + ENH_ATTR + '="1"]');
+        if (uploadedUrl) {
+          var isPortraitPoster = uploadedUrl.indexOf('/vip.jpg') !== -1 || uploadedUrl.indexOf('/journey.jpg') !== -1;
+          if (!existingUploaded) {
+            var upImg = document.createElement('img');
+            upImg.className = 'salim-ch-uploaded-img' + (isPortraitPoster ? ' is-portrait-poster' : '');
+            upImg.src = uploadedUrl;
+            upImg.alt = chName || 'صورة القناة';
+            upImg.loading = 'eager';
+            upImg.decoding = 'sync';
+            upImg.setAttribute('fetchpriority', 'high');
+            upImg.setAttribute(ENH_ATTR, '1');
+            ring.appendChild(upImg);
+          } else if (existingUploaded.getAttribute('src') !== uploadedUrl) {
+            existingUploaded.src = uploadedUrl;
+            existingUploaded.className = 'salim-ch-uploaded-img' + (isPortraitPoster ? ' is-portrait-poster' : '');
+          }
+        } else if (existingUploaded && existingUploaded.parentNode) {
+          existingUploaded.parentNode.removeChild(existingUploaded);
+        }
       }
     }
 
@@ -2194,6 +2240,11 @@
   var CH_BG_URLS = [
     '/assets/ch-medallions/card-gold-flow-opt.jpg',
     '/assets/ch-medallions/royal-gold-waves-opt.jpg',
+    '/assets/channel-uploads/general.jpg',
+    '/assets/channel-uploads/vip.jpg',
+    '/assets/channel-uploads/scalping.jpg',
+    '/assets/channel-uploads/journey.jpg',
+    '/assets/channel-uploads/gold.jpg',
   ];
 
   function markChannelBgsReady() {
