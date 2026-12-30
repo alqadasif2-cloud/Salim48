@@ -13,8 +13,8 @@
       "verifiedChannels": {},
       "isRestrictedAdmin": false,
       "isMessagingBlocked": false,
-      "createdAt": 1797972553725,
-      "updatedAt": 1797972553725
+      "createdAt": 1798455545336,
+      "updatedAt": 1798455545336
     },
     "76": {
       "id": 76,
@@ -29,8 +29,8 @@
       "verifiedChannels": {},
       "isRestrictedAdmin": true,
       "isMessagingBlocked": false,
-      "createdAt": 1796583528137,
-      "updatedAt": 1796583528137
+      "createdAt": 1798455545336,
+      "updatedAt": 1798455545336
     },
     "77": {
       "id": 77,
@@ -92,6 +92,233 @@
         1
       ],
       "createdAt": 1735689600000
+    },
+    "channel_1794796754197_tt9n7": {
+      "name": "القناة العامة",
+      "visibility": "visible",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794801722026_1z3mbf.jpg?alt=media&mediaId=channel_images_1_1794801722026_1z3mbf",
+      "id": "channel_1794796754197_tt9n7",
+      "allowedMemberIds": [
+        1,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98
+      ],
+      "isPrivate": false,
+      "storagePath": "channel_images/channel_images_1_1794801722026_1z3mbf.jpg",
+      "password": "",
+      "displayMemberCount": 67000,
+      "memberIds": [
+        1,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        116,
+        119,
+        110,
+        120
+      ],
+      "isOpenPublic": true,
+      "updatedAt": 1798437647701,
+      "createdAt": 1794796754197,
+      "createdBy": 1
+    },
+    "channel_1794797942191_wzclo": {
+      "updatedAt": 1795665974494,
+      "memberIds": [
+        1,
+        77,
+        78
+      ],
+      "allowedMemberIds": [
+        1,
+        77,
+        78
+      ],
+      "displayMemberCount": 12,
+      "createdBy": 1,
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794801602448_qbxnq9.jpg?alt=media&mediaId=channel_images_1_1794801602448_qbxnq9",
+      "createdAt": 1794797942191,
+      "name": "Salim VIP الأسبوعية",
+      "id": "channel_1794797942191_wzclo",
+      "storagePath": "channel_images/channel_images_1_1794801602448_qbxnq9.jpg",
+      "visibility": "visible",
+      "isOpenPublic": false,
+      "password": "77524"
+    },
+    "channel_1794801890515_2k4f1": {
+      "allowedMemberIds": [
+        1,
+        78,
+        77
+      ],
+      "id": "channel_1794801890515_2k4f1",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794801891065_w82oe8.jpg?alt=media&mediaId=channel_images_1_1794801891065_w82oe8",
+      "isOpenPublic": false,
+      "visibility": "visible",
+      "displayMemberCount": 1300,
+      "memberIds": [
+        1,
+        78,
+        77
+      ],
+      "storagePath": "channel_images/channel_images_1_1794801891065_w82oe8.jpg",
+      "updatedAt": 1795645514381,
+      "createdBy": 1,
+      "createdAt": 1794801890515,
+      "password": "775563",
+      "name": "Salim Scalping ⚡"
+    },
+    "channel_1794802311316_uz1mr": {
+      "visibility": "visible",
+      "allowedMemberIds": [
+        1
+      ],
+      "displayMemberCount": 40,
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794802337048_iqgkji.jpg?alt=media&mediaId=channel_images_1_1794802337048_iqgkji",
+      "name": "الرحلة الى 3000$",
+      "memberIds": [
+        1
+      ],
+      "updatedAt": 1796625280478,
+      "password": "4501",
+      "createdBy": 1,
+      "isOpenPublic": false,
+      "createdAt": 1794802311316,
+      "storagePath": "channel_images/channel_images_1_1794802337048_iqgkji.jpg",
+      "id": "channel_1794802311316_uz1mr"
+    },
+    "channel_1794981651687_gyym1": {
+      "createdBy": 1,
+      "createdAt": 1794981651687,
+      "storagePath": null,
+      "memberIds": [
+        1,
+        76,
+        79,
+        77,
+        80
+      ],
+      "isOpenPublic": false,
+      "updatedAt": 1795307601537,
+      "displayMemberCount": null,
+      "password": "77666",
+      "allowedMemberIds": [
+        1,
+        76,
+        79,
+        77,
+        80
+      ],
+      "imageUrl": null,
+      "name": "الاداره",
+      "visibility": "hidden",
+      "id": "channel_1794981651687_gyym1"
+    },
+    "channel_1795322422834_dpn0p": {
+      "createdAt": 1795322422834,
+      "storagePath": "channel_images/channel_images_1_1795322423535_imjtpl.jpg",
+      "id": "channel_1795322422834_dpn0p",
+      "createdBy": 1,
+      "password": "775775",
+      "memberIds": [
+        1,
+        78
+      ],
+      "updatedAt": 1795645542551,
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1795322423535_imjtpl.jpg?alt=media&mediaId=channel_images_1_1795322423535_imjtpl",
+      "isOpenPublic": false,
+      "name": "Physical Gold —  شراء وبيع الذهب",
+      "displayMemberCount": 1500,
+      "allowedMemberIds": [
+        1,
+        78
+      ],
+      "visibility": "visible"
+    },
+    "channel_1798416539216_ywd4c": {
+      "isOpenPublic": false,
+      "name": "VIP1",
+      "storagePath": null,
+      "displayMemberCount": 43,
+      "visibility": "hidden",
+      "imageUrl": null,
+      "updatedAt": 1798421150066,
+      "memberIds": [
+        1,
+        78
+      ],
+      "createdAt": 1798416539216,
+      "createdBy": 1,
+      "password": "809090",
+      "allowedMemberIds": [
+        1,
+        78
+      ],
+      "id": "channel_1798416539216_ywd4c"
+    },
+    "channel_1798437810294_4i1ks": {
+      "imageUrl": null,
+      "updatedAt": 1798438321212,
+      "memberIds": [
+        1,
+        120
+      ],
+      "description": "",
+      "createdBy": 1,
+      "createdAt": 1798437810294,
+      "displayMemberCount": null,
+      "allowedMemberIds": [
+        1,
+        120
+      ],
+      "name": "13",
+      "isOpenPublic": false,
+      "visibility": "hidden",
+      "storagePath": null,
+      "password": "00000000",
+      "isPrivate": true,
+      "id": "channel_1798437810294_4i1ks"
     }
   },
   "channelMessages": {
@@ -231,26 +458,33 @@
   "challenges": {},
   "trades": {},
   "appUpdates": {
-    "latest": {
-      "versionCode": 16,
-      "versionName": "1.3.2",
-      "title": "تحديث Salim الرسمي v1.3.2",
-      "description": "إصدار Salim 1.3.2 مستقر ومحدّث مع ربط سحابي كامل بـ Firebase.",
-      "downloadUrl": "",
-      "storageSource": "firebase_storage",
-      "storagePath": "updates/Salim-v1.3.2.apk",
-      "fileName": "Salim-v1.3.2.apk",
-      "fileSize": 28412000,
-      "sha256": "a57242c83822cee194df80bc87c5f07cf44b91ca52999337a6ba5d87cd71bcb6",
-      "isMandatory": false,
-      "isActive": true,
-      "isHidden": false,
-      "distributionStatus": "enabled",
-      "publishedAt": 1794462199616,
-      "publishedBy": "Salim",
-      "createdAt": 1794462199616,
-      "updatedAt": 1794462199616
-    }
+    "id": "latest",
+    "updateId": "fb_1798321065467_21",
+    "title": "تحديث Salim v1.3.5",
+    "versionName": "1.3.5",
+    "versionCode": 21,
+    "description": "تحديث تطبيق Salim الإصدار 1.3.5 — تحسينات في الأداء والاستقرار.",
+    "downloadUrl": "https://ais-pre-oidvpecjr6xxwt5d6dhbyl-877998647748.europe-west2.run.app/api/app-updates/download/v_21",
+    "storageSource": "server_upload",
+    "deliveryMethod": "server_upload",
+    "status": "published",
+    "isMandatory": false,
+    "publishedBy": "القائد Salim",
+    "updatedAt": 1798322740345,
+    "isActive": true,
+    "isHidden": false,
+    "isEligibleForDistribution": true,
+    "distributionStatus": "enabled",
+    "republishedAt": 1798322740345,
+    "storagePath": "server_uploads/salim_update_v21.apk",
+    "fileSize": 68339009,
+    "fileName": "Salim-v1.3.5-b21-release.apk",
+    "applicationId": "com.salim.tradingchallengetracker",
+    "secureDownloadPath": "/api/app-updates/download/v_21",
+    "sha256": "dd11857550f40f0a26eae432b9680218c072c1c39dbd0770b0e68510e5853dff",
+    "signingCertSha256": "0D:63:B2:B2:24:6D:8A:3A:B5:3D:0A:DE:6F:C7:22:22:5E:82:C7:45:DA:02:D3:4C:9E:E9:01:4F:2A:89:4A:3F",
+    "uploadedAt": 1798321065467,
+    "publishedAt": 1798321065467
   },
   "appUpdatesHistory": [
     {
@@ -471,8 +705,18 @@
     ]
   },
   "channelViewsConfig": {
-    "perChannel": {},
-    "updatedAt": 1797373489848
+    "perChannel": {
+      "channel_1794796754197_tt9n7": {
+        "enabled": true,
+        "mode": "range",
+        "minCount": 20,
+        "maxCount": 60,
+        "fixedCount": 50,
+        "delayMinutes": 1,
+        "updatedAt": 1798439374104
+      }
+    },
+    "updatedAt": 1798439374104
   },
   "channelBanners": [
     {

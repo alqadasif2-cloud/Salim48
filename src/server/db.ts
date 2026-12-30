@@ -152,7 +152,7 @@ const CHANNELS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes (invalidated immedia
 let cachedAllUsers: { users: Omit<UserRecord, 'passwordHash' | 'salt'>[]; cachedAt: number } | null = null;
 const ALL_USERS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes (invalidated immediately on writes)
 
-const channelMessagesCache = new Map<string, { messages: ChannelMessage[]; cachedAt: number }>();
+const channelMessagesCache = new Map<string, { messages: ChannelMessage[]; cachedAt: number; requestedLimit: number }>();
 const CHANNEL_MESSAGES_TTL_MS = 3 * 60 * 1000; // 3 minutes (invalidated immediately on writes)
 
 const privateMessagesCache = new Map<string, { messages: PrivateMessageRecord[]; cachedAt: number }>();
@@ -1517,7 +1517,8 @@ const DEFAULT_CHANNEL_VIEWS_CONFIG: ChannelViewsAutoConfig = {
   updatedAt: 0,
 };
 
-let channelViewsConfigLoadedFromCloud = false;
+let channelViewsConfigLastCloudSyncAt = 0;
+const CHANNEL_VIEWS_CONFIG_SYNC_TTL_MS = 5 * 60 * 1000; // 5 minutes (quota-friendly)
 const scheduledViewTimers = new Map<string, ReturnType<typeof setTimeout>>();
 let scheduledViewsSweepInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -1559,24 +1560,56 @@ function normalizeChannelViewsAutoConfig(raw: any): ChannelViewsAutoConfig {
   };
 }
 
-export async function getChannelViewsAutoConfig(): Promise<ChannelViewsAutoConfig> {
-  if (diskStore.channelViewsConfig && !channelViewsConfigLoadedFromCloud) {
-    channelViewsConfigLoadedFromCloud = true;
+function mergeChannelViewsConfigs(
+  localCfg: ChannelViewsAutoConfig,
+  cloudCfg: ChannelViewsAutoConfig
+): ChannelViewsAutoConfig {
+  const mergedPerChannel: Record<string, ChannelViewsChannelRule> = {};
+  const allIds = new Set<string>([
+    ...Object.keys(localCfg.perChannel || {}),
+    ...Object.keys(cloudCfg.perChannel || {}),
+  ]);
+  for (const chId of allIds) {
+    const lRule = localCfg.perChannel[chId];
+    const cRule = cloudCfg.perChannel[chId];
+    if (lRule && cRule) {
+      mergedPerChannel[chId] = Number(cRule.updatedAt || 0) >= Number(lRule.updatedAt || 0) ? cRule : lRule;
+    } else if (cRule) {
+      mergedPerChannel[chId] = cRule;
+    } else if (lRule) {
+      mergedPerChannel[chId] = lRule;
+    }
   }
-  if (!channelViewsConfigLoadedFromCloud && firestoreClient) {
-    channelViewsConfigLoadedFromCloud = true;
+  return {
+    perChannel: mergedPerChannel,
+    updatedAt: Math.max(Number(localCfg.updatedAt || 0), Number(cloudCfg.updatedAt || 0)),
+  };
+}
+
+export async function getChannelViewsAutoConfig(options?: { forceCloudSync?: boolean }): Promise<ChannelViewsAutoConfig> {
+  const forceCloudSync = Boolean(options?.forceCloudSync);
+  const localNormalized = normalizeChannelViewsAutoConfig(diskStore.channelViewsConfig || DEFAULT_CHANNEL_VIEWS_CONFIG);
+  const needsSync =
+    forceCloudSync ||
+    channelViewsConfigLastCloudSyncAt === 0 ||
+    Date.now() - channelViewsConfigLastCloudSyncAt >= CHANNEL_VIEWS_CONFIG_SYNC_TTL_MS;
+
+  if (needsSync && firestoreClient && !isFirestoreRestBackoffActive()) {
+    channelViewsConfigLastCloudSyncAt = Date.now();
     try {
       const snap = await firestoreClient.collection('counters').doc('channel_views_config').get().catch(() => null);
       if (snap && snap.exists) {
         const cloudCfg = normalizeChannelViewsAutoConfig(snap.data());
-        if (!diskStore.channelViewsConfig || cloudCfg.updatedAt >= Number(diskStore.channelViewsConfig.updatedAt || 0)) {
-          diskStore.channelViewsConfig = cloudCfg;
-          saveLocalDiskStore(diskStore);
-        }
+        const merged = mergeChannelViewsConfigs(localNormalized, cloudCfg);
+        diskStore.channelViewsConfig = merged;
+        saveLocalDiskStore(diskStore);
+        return merged;
       }
-    } catch {}
+    } catch (err: any) {
+      handleFirestoreQuotaOrError(err, 'getChannelViewsAutoConfig', 'counters/channel_views_config');
+    }
   }
-  return normalizeChannelViewsAutoConfig(diskStore.channelViewsConfig || DEFAULT_CHANNEL_VIEWS_CONFIG);
+  return localNormalized;
 }
 
 export async function saveChannelViewsAutoConfig(payload: {
@@ -1584,7 +1617,7 @@ export async function saveChannelViewsAutoConfig(payload: {
   rule?: Partial<ChannelViewsChannelRule>;
   perChannel?: Record<string, Partial<ChannelViewsChannelRule>>;
 }): Promise<ChannelViewsAutoConfig> {
-  const current = await getChannelViewsAutoConfig();
+  const current = await getChannelViewsAutoConfig({ forceCloudSync: true });
   const nextPerChannel: Record<string, ChannelViewsChannelRule> = { ...current.perChannel };
   const now = Date.now();
 
@@ -1617,11 +1650,13 @@ export async function saveChannelViewsAutoConfig(payload: {
   };
   diskStore.channelViewsConfig = next;
   saveLocalDiskStore(diskStore);
+  channelViewsConfigLastCloudSyncAt = now;
 
   if (firestoreClient) {
     try {
       await firestoreClient.collection('counters').doc('channel_views_config').set(next);
     } catch (err: any) {
+      handleFirestoreQuotaOrError(err, 'saveChannelViewsAutoConfig', 'counters/channel_views_config');
       console.warn('[Salim DB] Firestore channelViewsConfig write notice:', err?.message || err);
     }
   }
@@ -1655,8 +1690,15 @@ async function applyScheduledViewToMessage(channelId: string, messageId: string)
       scheduledViewApplied: true,
       adminViewsUpdatedAt: msg.adminViewsUpdatedAt,
     };
+    const fullSubPayload = {
+      ...msg,
+      ...payload,
+      id: msg.id,
+      channelId,
+      timestamp: normalizeMessageTimestamp(msg.timestamp, msg.id),
+    };
     await Promise.all([
-      firestoreClient.collection('channels').doc(channelId).collection('messages').doc(messageId).set(payload, { merge: true }).catch(() => {}),
+      firestoreClient.collection('channels').doc(channelId).collection('messages').doc(messageId).set(fullSubPayload, { merge: true }).catch(() => {}),
       firestoreClient.collection('chat_messages').doc(messageId).set(payload, { merge: true }).catch(() => {}),
     ]);
   }
@@ -1727,11 +1769,22 @@ export function stopScheduledViewsWatcher(): void {
   scheduledViewTimers.clear();
 }
 
-export async function getChannelMessages(channelId: string, limitCount = 80, beforeTimestamp?: number): Promise<ChannelMessage[]> {
+export async function getChannelMessages(
+  channelId: string,
+  limitCount = 80,
+  beforeTimestamp?: number,
+  options?: { bypassCache?: boolean }
+): Promise<ChannelMessage[]> {
+  const bypassCache = Boolean(options?.bypassCache);
+
   // Fast zero-cost cache hit for latest channel messages (invalidated immediately on every write)
-  if (!beforeTimestamp || beforeTimestamp <= 0) {
+  if (!bypassCache && (!beforeTimestamp || beforeTimestamp <= 0)) {
     const cachedMsgs = channelMessagesCache.get(channelId);
-    if (cachedMsgs && Date.now() - cachedMsgs.cachedAt < CHANNEL_MESSAGES_TTL_MS) {
+    if (
+      cachedMsgs &&
+      Date.now() - cachedMsgs.cachedAt < CHANNEL_MESSAGES_TTL_MS &&
+      (limitCount <= 0 || cachedMsgs.requestedLimit >= limitCount || cachedMsgs.messages.length < cachedMsgs.requestedLimit)
+    ) {
       firestoreMetrics.recordRead('getChannelMessages', 'messages', 'cache_hit', cachedMsgs.messages.length, true);
       return limitCount > 0 ? cachedMsgs.messages.slice(-limitCount) : cachedMsgs.messages;
     }
@@ -1739,7 +1792,10 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
 
   const byId = new Map<string, ChannelMessage>();
 
-  const mergeMessageViewFields = (existing: ChannelMessage | undefined, incoming: ChannelMessage): ChannelMessage => {
+  const isFullMessageDoc = (m: any): m is ChannelMessage =>
+    Boolean(m && typeof m === 'object' && m.id && m.timestamp !== undefined && m.timestamp !== null && Number(m.timestamp) > 0);
+
+  const mergeMessageViewFields = (existing: ChannelMessage | undefined, incoming: Partial<ChannelMessage>): ChannelMessage => {
     const prevViewed = Array.isArray(existing?.viewedBy) ? existing!.viewedBy.map(String).filter(Boolean) : [];
     const nextViewed = Array.isArray(incoming.viewedBy) ? incoming.viewedBy.map(String).filter(Boolean) : [];
     const mergedViewed = Array.from(new Set([...prevViewed, ...nextViewed]));
@@ -1756,17 +1812,44 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
               Number(incoming.viewCount || 0),
               mergedViewed.length
             );
+
+    const prevSchedAt = Number(existing?.scheduledViewApplyAt || 0);
+    const nextSchedAt = Number(incoming.scheduledViewApplyAt || 0);
+    const useIncomingSched = nextAdminAt > prevAdminAt || (nextSchedAt > 0 && nextSchedAt >= prevSchedAt);
+
+    const incomingIsFull = isFullMessageDoc(incoming);
+    const existingIsFull = isFullMessageDoc(existing);
+
+    const base: ChannelMessage = incomingIsFull
+      ? ({ ...(existing || {}), ...incoming } as ChannelMessage)
+      : existingIsFull
+        ? ({ ...existing! } as ChannelMessage)
+        : ({ ...(existing || {}), ...incoming } as ChannelMessage);
+
     return {
-      ...(existing || {}),
-      ...incoming,
+      ...base,
       viewedBy: mergedViewed,
       viewCount: mergedCount,
       ...(mergedAdminAt > 0 ? { adminViewsUpdatedAt: mergedAdminAt } : {}),
+      ...(useIncomingSched && incoming.scheduledViewCount !== undefined
+        ? {
+            scheduledViewCount: incoming.scheduledViewCount,
+            scheduledViewApplyAt: incoming.scheduledViewApplyAt,
+            scheduledViewApplied: Boolean(incoming.scheduledViewApplied),
+          }
+        : existing?.scheduledViewCount !== undefined
+          ? {
+              scheduledViewCount: existing.scheduledViewCount,
+              scheduledViewApplyAt: existing.scheduledViewApplyAt,
+              scheduledViewApplied: Boolean(existing.scheduledViewApplied),
+            }
+          : {}),
     };
   };
 
   if (firestoreClient && !isFirestoreRestBackoffActive()) {
     try {
+      const effectiveLimit = Math.max(1, Math.min(limitCount > 0 ? limitCount : 200, 500));
       let subQ = firestoreClient
         .collection('channels')
         .doc(channelId)
@@ -1775,34 +1858,80 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
       if (beforeTimestamp && beforeTimestamp > 0) {
         subQ = subQ.where('timestamp', '<', beforeTimestamp);
       }
-      const subSnap = await subQ.limitToLast(limitCount).get();
+
+      let flatQ = firestoreClient
+        .collection('chat_messages')
+        .where('channelId', '==', channelId)
+        .orderBy('timestamp', 'asc');
+      if (beforeTimestamp && beforeTimestamp > 0) {
+        flatQ = flatQ.where('timestamp', '<', beforeTimestamp);
+      }
+
+      // Query both subcollection and flat chat_messages so client-sent messages (e.g. trade templates) are never missed
+      const [subSnap, flatSnap] = await Promise.all([
+        subQ.limitToLast(effectiveLimit).get().catch((err: any) => {
+          handleFirestoreQuotaOrError(err, 'getChannelMessages', 'channels/messages');
+          return null;
+        }),
+        flatQ.limitToLast(effectiveLimit).get().catch(async (err: any) => {
+          const msg = String(err?.message || '').toLowerCase();
+          if (msg.includes('index') || msg.includes('failed_precondition')) {
+            return firestoreClient
+              .collection('chat_messages')
+              .where('channelId', '==', channelId)
+              .limit(Math.max(effectiveLimit, 200))
+              .get()
+              .catch(() => null);
+          }
+          handleFirestoreQuotaOrError(err, 'getChannelMessages', 'chat_messages');
+          return null;
+        }),
+      ]);
+
+      const stubPatches = new Map<string, Partial<ChannelMessage>>();
+
       if (subSnap && !subSnap.empty) {
         subSnap.docs.forEach((d: any) => {
-          const m = d.data() as ChannelMessage;
-          if (m && m.id && !m.isDeleted) {
-            m.timestamp = normalizeMessageTimestamp(m.timestamp, m.id);
-            byId.set(m.id, mergeMessageViewFields(byId.get(m.id), m));
+          const m = d.data() as any;
+          if (!m) return;
+          if (m.isDeleted) {
+            if (m.id || d.id) byId.delete(String(m.id || d.id));
+            return;
+          }
+          if (isFullMessageDoc(m)) {
+            const id = String(m.id);
+            const normTs = normalizeMessageTimestamp(m.timestamp, id);
+            if (beforeTimestamp && beforeTimestamp > 0 && normTs >= beforeTimestamp) return;
+            byId.set(id, mergeMessageViewFields(byId.get(id), { ...m, id, channelId: m.channelId || channelId, timestamp: normTs }));
+          } else if (d.id) {
+            stubPatches.set(String(d.id), m);
           }
         });
         firestoreMetrics.recordRead('getChannelMessages', 'channels/messages', 'getDocs', subSnap.size, false);
-      } else {
-        // Only fall back to bounded flat chat_messages query when subcollection is empty (stops double-scan & unbounded reads)
-        const flatSnap = await firestoreClient
-          .collection('chat_messages')
-          .where('channelId', '==', channelId)
-          .limit(Math.max(1, Math.min(limitCount, 200)))
-          .get();
-        if (flatSnap && !flatSnap.empty) {
-          flatSnap.docs.forEach((d: any) => {
-            const m = d.data() as ChannelMessage;
-            if (m && (m.id || d.id) && !m.isDeleted) {
-              const id = String(m.id || d.id);
-              const normTs = normalizeMessageTimestamp(m.timestamp, id);
-              if (beforeTimestamp && beforeTimestamp > 0 && normTs >= beforeTimestamp) return;
-              byId.set(id, mergeMessageViewFields(byId.get(id), { ...m, id, channelId: m.channelId || channelId, timestamp: normTs }));
-            }
-          });
-          firestoreMetrics.recordRead('getChannelMessages', 'chat_messages', 'getDocs', flatSnap.size, false);
+      }
+
+      if (flatSnap && !flatSnap.empty) {
+        flatSnap.docs.forEach((d: any) => {
+          const m = d.data() as any;
+          if (!m) return;
+          const id = String(m.id || d.id || '');
+          if (!id) return;
+          if (m.isDeleted) {
+            byId.delete(id);
+            return;
+          }
+          const normTs = normalizeMessageTimestamp(m.timestamp, id);
+          if (beforeTimestamp && beforeTimestamp > 0 && normTs >= beforeTimestamp) return;
+          byId.set(id, mergeMessageViewFields(byId.get(id), { ...m, id, channelId: m.channelId || channelId, timestamp: normTs }));
+        });
+        firestoreMetrics.recordRead('getChannelMessages', 'chat_messages', 'getDocs', flatSnap.size, false);
+      }
+
+      // Apply any view-only ghost stub patches onto their full docs without losing text/timestamp
+      for (const [stubId, patch] of stubPatches.entries()) {
+        const existing = byId.get(stubId);
+        if (existing) {
+          byId.set(stubId, mergeMessageViewFields(existing, patch));
         }
       }
     } catch (err: any) {
@@ -1819,11 +1948,7 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
           if (m && m.id && !m.isDeleted) {
             if (beforeTimestamp && beforeTimestamp > 0 && m.timestamp >= beforeTimestamp) continue;
             m.timestamp = normalizeMessageTimestamp(m.timestamp, m.id);
-            if (!byId.has(m.id)) {
-              byId.set(m.id, mergeMessageViewFields(undefined, m));
-            } else {
-              byId.set(m.id, mergeMessageViewFields(byId.get(m.id), m));
-            }
+            byId.set(m.id, mergeMessageViewFields(byId.get(m.id), m));
           }
         }
       }
@@ -1842,17 +1967,20 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
       const normTs = normalizeMessageTimestamp(raw.timestamp, raw.id);
       const existing = byId.get(raw.id);
       if (!existing) {
-        byId.set(raw.id, mergeMessageViewFields(undefined, { ...raw, timestamp: normTs }));
+        if (isFullMessageDoc({ ...raw, timestamp: normTs })) {
+          byId.set(raw.id, mergeMessageViewFields(undefined, { ...raw, timestamp: normTs }));
+        }
       } else {
         const merged = mergeMessageViewFields(existing, { ...raw, timestamp: normTs });
-        if (
-          merged.viewCount !== existing.viewCount ||
-          merged.viewedBy?.length !== existing.viewedBy?.length ||
-          merged.adminViewsUpdatedAt !== existing.adminViewsUpdatedAt
-        ) {
-          byId.set(raw.id, { ...existing, viewedBy: merged.viewedBy, viewCount: merged.viewCount, ...(merged.adminViewsUpdatedAt ? { adminViewsUpdatedAt: merged.adminViewsUpdatedAt } : {}) });
-        }
+        byId.set(raw.id, merged);
       }
+    }
+  }
+
+  // Final guard: drop any incomplete/deleted docs
+  for (const [id, msg] of byId.entries()) {
+    if (!msg || msg.isDeleted || !msg.id) {
+      byId.delete(id);
     }
   }
 
@@ -1907,7 +2035,14 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
       }
       if (firestoreClient) {
         const payload = { viewCount: dm.viewCount, scheduledViewApplied: true, adminViewsUpdatedAt: dm.adminViewsUpdatedAt };
-        firestoreClient.collection('channels').doc(channelId).collection('messages').doc(dm.id).set(payload, { merge: true }).catch(() => {});
+        const fullSubPayload = {
+          ...dm,
+          ...payload,
+          id: dm.id,
+          channelId,
+          timestamp: normalizeMessageTimestamp(dm.timestamp, dm.id),
+        };
+        firestoreClient.collection('channels').doc(channelId).collection('messages').doc(dm.id).set(fullSubPayload, { merge: true }).catch(() => {});
         firestoreClient.collection('chat_messages').doc(dm.id).set(payload, { merge: true }).catch(() => {});
       }
     }
@@ -1916,7 +2051,11 @@ export async function getChannelMessages(channelId: string, limitCount = 80, bef
   }
 
   if ((!beforeTimestamp || beforeTimestamp <= 0) && dueToPersist.length === 0) {
-    channelMessagesCache.set(channelId, { messages: mappedSlice, cachedAt: Date.now() });
+    channelMessagesCache.set(channelId, {
+      messages: mappedSlice,
+      cachedAt: Date.now(),
+      requestedLimit: limitCount > 0 ? limitCount : mappedSlice.length,
+    });
   }
 
   return mappedSlice;
@@ -1960,15 +2099,51 @@ export async function applyChannelViewsToLastMessages(payload: {
     delayMinutes: payload.delayMinutes ?? 0,
   });
 
-  const channelMessages = await getChannelMessages(channelId, 500);
+  const hasExplicitIds = Array.isArray(payload.messageIds) && payload.messageIds.length > 0;
+  const count = Math.max(1, Math.min(100, Math.floor(Number(payload.lastCount || 4) || 4)));
+  const fetchLimit = hasExplicitIds ? 120 : Math.min(200, Math.max(count + 15, 40));
+
+  const channelMessages = await getChannelMessages(channelId, fetchLimit, undefined, { bypassCache: true });
   const eligible = channelMessages.filter((m) => m && m.id && !m.isDeleted);
 
   let targets: ChannelMessage[] = [];
-  if (Array.isArray(payload.messageIds) && payload.messageIds.length > 0) {
-    const wanted = new Set(payload.messageIds.map((id) => String(id || '').trim()).filter(Boolean));
-    targets = eligible.filter((m) => wanted.has(m.id)).slice(-100);
+  if (hasExplicitIds) {
+    const wantedIds = Array.from(
+      new Set(payload.messageIds!.map((id) => String(id || '').trim()).filter(Boolean))
+    ).slice(0, 100);
+    const byEligibleId = new Map<string, ChannelMessage>();
+    for (const m of eligible) byEligibleId.set(m.id, m);
+
+    const missingIds = wantedIds.filter((id) => !byEligibleId.has(id));
+    if (missingIds.length > 0 && firestoreClient && !isFirestoreRestBackoffActive()) {
+      await Promise.all(
+        missingIds.slice(0, 40).map(async (messageId) => {
+          try {
+            const [flatSnap, subSnap] = await Promise.all([
+              firestoreClient.collection('chat_messages').doc(messageId).get().catch(() => null),
+              firestoreClient.collection('channels').doc(channelId).collection('messages').doc(messageId).get().catch(() => null),
+            ]);
+            const flatData = flatSnap?.exists ? (flatSnap.data() as any) : null;
+            const subData = subSnap?.exists ? (subSnap.data() as any) : null;
+            const full = flatData?.id && flatData?.timestamp
+              ? ({ ...subData, ...flatData } as ChannelMessage)
+              : subData?.id && subData?.timestamp
+                ? ({ ...flatData, ...subData } as ChannelMessage)
+                : null;
+            if (full && full.id && !full.isDeleted) {
+              full.timestamp = normalizeMessageTimestamp(full.timestamp, full.id);
+              byEligibleId.set(full.id, full);
+            }
+          } catch {}
+        })
+      );
+    }
+
+    targets = wantedIds
+      .map((id) => byEligibleId.get(id))
+      .filter((m): m is ChannelMessage => Boolean(m && m.id && !m.isDeleted))
+      .slice(-100);
   } else {
-    const count = Math.max(1, Math.min(100, Math.floor(Number(payload.lastCount || 4) || 4)));
     targets = eligible.slice(-count);
   }
 
@@ -2027,8 +2202,15 @@ export async function applyChannelViewsToLastMessages(payload: {
     }
 
     if (firestoreClient) {
+      const fullSubPayload = {
+        ...diskItem,
+        ...fsPayload,
+        id: diskItem.id || targetMsg.id,
+        channelId: diskItem.channelId || channelId,
+        timestamp: normalizeMessageTimestamp(diskItem.timestamp || targetMsg.timestamp, targetMsg.id),
+      };
       firestoreWrites.push(
-        firestoreClient.collection('channels').doc(channelId).collection('messages').doc(targetMsg.id).set(fsPayload, { merge: true }).catch(() => {}),
+        firestoreClient.collection('channels').doc(channelId).collection('messages').doc(targetMsg.id).set(fullSubPayload, { merge: true }).catch(() => {}),
         firestoreClient.collection('chat_messages').doc(targetMsg.id).set(fsPayload, { merge: true }).catch(() => {})
       );
     }
@@ -2188,23 +2370,38 @@ export async function recordChannelMessagesViews(
     if (m && m.id) byId.set(String(m.id), m);
   }
 
-  // Fetch missing messages from Firestore in parallel if not yet in diskStore
+  // Fetch missing messages from Firestore in parallel if not yet in diskStore (prefer full doc over ghost stub)
   const missingIds = uniqueIds.filter((id) => !byId.has(id));
-  if (missingIds.length > 0 && firestoreClient) {
+  if (missingIds.length > 0 && firestoreClient && !isFirestoreRestBackoffActive()) {
     await Promise.all(
       missingIds.slice(0, 40).map(async (messageId) => {
         try {
-          const [subSnap, flatSnap] = await Promise.all([
-            firestoreClient.collection('channels').doc(channelId).collection('messages').doc(messageId).get().catch(() => null),
+          const [flatSnap, subSnap] = await Promise.all([
             firestoreClient.collection('chat_messages').doc(messageId).get().catch(() => null),
+            firestoreClient.collection('channels').doc(channelId).collection('messages').doc(messageId).get().catch(() => null),
           ]);
-          const src = subSnap?.exists ? subSnap : flatSnap?.exists ? flatSnap : null;
-          if (src) {
-            const loaded = src.data() as ChannelMessage;
-            if (loaded && loaded.id) {
-              list.push(loaded);
-              byId.set(String(loaded.id), loaded);
-            }
+          const flatData = flatSnap?.exists ? (flatSnap.data() as any) : null;
+          const subData = subSnap?.exists ? (subSnap.data() as any) : null;
+          const hasFullFlat = Boolean(flatData && flatData.id && flatData.timestamp);
+          const hasFullSub = Boolean(subData && subData.id && subData.timestamp);
+          const loaded = hasFullSub
+            ? ({ ...(flatData || {}), ...subData } as ChannelMessage)
+            : hasFullFlat
+              ? ({ ...(subData || {}), ...flatData } as ChannelMessage)
+              : null;
+          if (loaded && loaded.id) {
+            const subViews = Array.isArray(subData?.viewedBy) ? subData.viewedBy.map(String).filter(Boolean) : [];
+            const flatViews = Array.isArray(flatData?.viewedBy) ? flatData.viewedBy.map(String).filter(Boolean) : [];
+            const mergedViews = Array.from(new Set([...subViews, ...flatViews]));
+            loaded.viewedBy = mergedViews;
+            loaded.viewCount = Math.max(
+              Number(subData?.viewCount || 0),
+              Number(flatData?.viewCount || 0),
+              mergedViews.length
+            );
+            loaded.timestamp = normalizeMessageTimestamp(loaded.timestamp, loaded.id);
+            list.push(loaded);
+            byId.set(String(loaded.id), loaded);
           }
         } catch {}
       })
@@ -2256,13 +2453,20 @@ export async function recordChannelMessagesViews(
           viewedBy: msg.viewedBy,
           viewCount: msg.viewCount,
         };
+        const fullSubPayload = {
+          ...msg,
+          ...payload,
+          id: msg.id,
+          channelId: msg.channelId || channelId,
+          timestamp: normalizeMessageTimestamp(msg.timestamp, msg.id),
+        };
         firestoreUpdates.push(
           firestoreClient
             .collection('channels')
             .doc(channelId)
             .collection('messages')
             .doc(messageId)
-            .set(payload, { merge: true })
+            .set(fullSubPayload, { merge: true })
             .catch((err: any) => console.warn('[Salim DB] Firestore view write notice:', err?.message || err)),
           firestoreClient
             .collection('chat_messages')
@@ -3517,8 +3721,8 @@ export interface AppUpdateRecord {
   fileName?: string;
   applicationId?: string;
   storagePath?: string; // Firebase Storage object path (e.g., 'apk_releases/salim_v19.apk')
-  storageSource?: 'firebase_storage' | 'github_releases' | 'external_url' | 'legacy';
-  deliveryMethod?: 'firebase_storage' | 'github_releases' | 'external_url';
+  storageSource?: 'firebase_storage' | 'server_upload' | 'github_releases' | 'external_url' | 'legacy';
+  deliveryMethod?: 'firebase_storage' | 'server_upload' | 'github_releases' | 'external_url';
   externalDownloadUrl?: string;
   isEligibleForDistribution?: boolean; // Critical marker: TRUE only for newly published updates, FALSE/undefined for historical
   distributionStatus?: 'enabled' | 'disabled';
@@ -3534,6 +3738,7 @@ export interface AppUpdateRecord {
   signingCertSha256?: string;
   uploadedAt?: number;
   publishedAt?: number;
+  republishedAt?: number;
   updatedAt: number;
   status?: 'draft' | 'published' | 'paused';
   isMandatory: boolean;
@@ -3578,28 +3783,32 @@ function normalizeAppUpdateRecord(data: any, fallbackId = 'latest'): AppUpdateRe
   const isExplicitlyEnabled = data?.distributionStatus === 'enabled' || (data?.isActive === true && data?.isHidden !== true);
   const isActive = isExplicitlyEnabled ? true : isExplicitlyDisabled ? false : rawStatus === 'published';
 
-  const deliveryMethod: 'firebase_storage' | 'github_releases' | 'external_url' =
-    data?.deliveryMethod === 'firebase_storage' ||
-    data?.storageSource === 'firebase_storage' ||
-    (typeof data?.storagePath === 'string' && data.storagePath.trim().length > 0)
-      ? 'firebase_storage'
-      : data?.deliveryMethod === 'external_url' ||
-        data?.storageSource === 'external_url' ||
-        (typeof data?.externalDownloadUrl === 'string' && data.externalDownloadUrl.trim().length > 0 && !data?.githubReleaseId)
-        ? 'external_url'
-        : 'github_releases';
+  const deliveryMethod: 'firebase_storage' | 'server_upload' | 'github_releases' | 'external_url' =
+    data?.deliveryMethod === 'server_upload' || data?.storageSource === 'server_upload'
+      ? 'server_upload'
+      : data?.deliveryMethod === 'firebase_storage' ||
+          data?.storageSource === 'firebase_storage' ||
+          (typeof data?.storagePath === 'string' && data.storagePath.trim().length > 0)
+        ? 'firebase_storage'
+        : data?.deliveryMethod === 'external_url' ||
+            data?.storageSource === 'external_url' ||
+            (typeof data?.externalDownloadUrl === 'string' && data.externalDownloadUrl.trim().length > 0 && !data?.githubReleaseId)
+          ? 'external_url'
+          : 'github_releases';
 
-  const inferredSource: 'firebase_storage' | 'github_releases' | 'external_url' | 'legacy' =
-    deliveryMethod === 'firebase_storage'
-      ? 'firebase_storage'
-      : deliveryMethod === 'external_url'
-        ? 'external_url'
-        : data?.storageSource === 'github_releases' ||
-          Boolean(data?.githubReleaseId) ||
-          Boolean(data?.githubAssetId) ||
-          (typeof data?.downloadUrl === 'string' && data.downloadUrl.includes('/releases/download/'))
-          ? 'github_releases'
-          : 'legacy';
+  const inferredSource: 'firebase_storage' | 'server_upload' | 'github_releases' | 'external_url' | 'legacy' =
+    deliveryMethod === 'server_upload'
+      ? 'server_upload'
+      : deliveryMethod === 'firebase_storage'
+        ? 'firebase_storage'
+        : deliveryMethod === 'external_url'
+          ? 'external_url'
+          : data?.storageSource === 'github_releases' ||
+              Boolean(data?.githubReleaseId) ||
+              Boolean(data?.githubAssetId) ||
+              (typeof data?.downloadUrl === 'string' && data.downloadUrl.includes('/releases/download/'))
+            ? 'github_releases'
+            : 'legacy';
 
   const status: 'draft' | 'published' | 'paused' =
     rawStatus === 'draft'
@@ -3645,6 +3854,9 @@ function normalizeAppUpdateRecord(data: any, fallbackId = 'latest'): AppUpdateRe
     distributionStatus: isActive ? 'enabled' : 'disabled',
   };
 
+  if (data?.republishedAt !== undefined && data?.republishedAt !== null && Number(data.republishedAt) > 0) {
+    rec.republishedAt = Math.floor(Number(data.republishedAt));
+  }
   if (typeof data?.storagePath === 'string' && data.storagePath.trim()) {
     rec.storagePath = data.storagePath.trim();
   }
@@ -3820,6 +4032,9 @@ function toFirestoreRestFields(record: AppUpdateRecord): Record<string, any> {
   }
   if (record.publishedAt !== undefined) {
     fields.publishedAt = { integerValue: String(Math.floor(Number(record.publishedAt))) };
+  }
+  if (record.republishedAt !== undefined) {
+    fields.republishedAt = { integerValue: String(Math.floor(Number(record.republishedAt))) };
   }
   if (record.minSupportedVersionCode !== undefined) {
     fields.minSupportedVersionCode = { integerValue: String(Math.floor(Number(record.minSupportedVersionCode))) };
@@ -4510,6 +4725,140 @@ export async function toggleAppUpdateVisibility(
   return toggleIndividualUpdateDistribution(targetIdOrVersion, isActive);
 }
 
+export async function setAppUpdateMandatory(
+  targetIdOrVersion: string | number | undefined,
+  isMandatory: boolean
+): Promise<AppUpdateRecord> {
+  const desiredMandatory = Boolean(isMandatory);
+  const raw = String(targetIdOrVersion ?? 'latest').trim();
+  const history = await getAppUpdatesHistory();
+  const target = history.find(
+    (h) => h.updateId === raw || h.id === raw || `v_${h.versionCode}` === raw || String(h.versionCode) === raw
+  );
+
+  if (!target) {
+    throw new Error(`لم يتم العثور على سجل التحديث المطلوب (${raw})`);
+  }
+
+  const now = Date.now();
+  const updatedTarget: AppUpdateRecord = {
+    ...target,
+    isMandatory: desiredMandatory,
+    updatedAt: now,
+  };
+
+  try {
+    await writeAndVerifySharedAppUpdateDoc(`v_${updatedTarget.versionCode}`, {
+      ...updatedTarget,
+      id: `v_${updatedTarget.versionCode}`,
+    });
+  } catch {}
+
+  if (!diskStore.appUpdatesHistory) {
+    diskStore.appUpdatesHistory = [];
+  }
+  const histIdx = diskStore.appUpdatesHistory.findIndex(
+    (h) =>
+      h.updateId === updatedTarget.updateId ||
+      h.id === updatedTarget.id ||
+      h.versionCode === updatedTarget.versionCode
+  );
+  if (histIdx >= 0) {
+    diskStore.appUpdatesHistory[histIdx] = { ...updatedTarget };
+  } else {
+    diskStore.appUpdatesHistory.unshift({ ...updatedTarget });
+  }
+
+  const current = diskStore.appUpdates;
+  if (
+    raw === 'latest' ||
+    (current &&
+      (current.versionCode === updatedTarget.versionCode || current.updateId === updatedTarget.updateId))
+  ) {
+    const updatedLatest: AppUpdateRecord = {
+      ...(current || updatedTarget),
+      ...updatedTarget,
+      id: 'latest',
+      isMandatory: desiredMandatory,
+      updatedAt: now,
+    };
+    diskStore.appUpdates = updatedLatest;
+    try {
+      await writeAndVerifySharedAppUpdateDoc('latest', updatedLatest);
+    } catch {}
+  }
+
+  saveLocalDiskStore(diskStore);
+  console.log(
+    `[Salim DB] Updated mandatory mode for ${updatedTarget.versionName} (v${updatedTarget.versionCode}): ${desiredMandatory ? 'mandatory' : 'optional'}`
+  );
+  return updatedTarget;
+}
+
+export async function republishAppUpdate(
+  targetIdOrVersion: string | number | undefined,
+  opts?: { isMandatory?: boolean; actorName?: string }
+): Promise<AppUpdateRecord> {
+  const raw = String(targetIdOrVersion ?? 'latest').trim();
+  const history = await getAppUpdatesHistory();
+  const target = history.find(
+    (h) => h.updateId === raw || h.id === raw || `v_${h.versionCode}` === raw || String(h.versionCode) === raw
+  );
+
+  if (!target) {
+    throw new Error(`لم يتم العثور على سجل التحديث المطلوب (${raw})`);
+  }
+
+  const now = Date.now();
+  const desiredMandatory =
+    typeof opts?.isMandatory === 'boolean' ? opts.isMandatory : Boolean(target.isMandatory);
+
+  const promotedLatest: AppUpdateRecord = {
+    ...target,
+    id: 'latest',
+    status: 'published',
+    isActive: true,
+    isHidden: false,
+    distributionStatus: 'enabled',
+    isEligibleForDistribution: true,
+    isMandatory: desiredMandatory,
+    publishedBy: opts?.actorName || target.publishedBy || 'Salim',
+    publishedAt: target.publishedAt || now,
+    republishedAt: now,
+    updatedAt: now,
+  };
+
+  // Persist to 'latest' and versioned history document in Firestore
+  const verified = await writeAndVerifySharedAppUpdateDoc('latest', promotedLatest);
+  try {
+    await writeAndVerifySharedAppUpdateDoc(`v_${promotedLatest.versionCode}`, {
+      ...verified,
+      id: `v_${promotedLatest.versionCode}`,
+    });
+  } catch {}
+
+  diskStore.appUpdates = { ...verified, id: 'latest' };
+  if (!diskStore.appUpdatesHistory) {
+    diskStore.appUpdatesHistory = [];
+  }
+  const histIdx = diskStore.appUpdatesHistory.findIndex(
+    (h) =>
+      h.updateId === verified.updateId ||
+      h.id === verified.id ||
+      h.versionCode === verified.versionCode
+  );
+  if (histIdx >= 0) {
+    diskStore.appUpdatesHistory[histIdx] = { ...verified, id: `v_${verified.versionCode}` };
+  } else {
+    diskStore.appUpdatesHistory.unshift({ ...verified, id: `v_${verified.versionCode}` });
+  }
+  saveLocalDiskStore(diskStore);
+  console.log(
+    `[Salim DB] Republished app update ${verified.versionName} (v${verified.versionCode}), mandatory=${desiredMandatory}`
+  );
+  return verified;
+}
+
 export async function publishExternalAppUpdate(input: {
   versionName: string;
   versionCode: number;
@@ -4709,8 +5058,8 @@ export async function saveAppUpdateRecord(update: {
   fileName?: string;
   applicationId?: string;
   storagePath?: string;
-  storageSource?: 'firebase_storage' | 'github_releases' | 'external_url' | 'legacy';
-  deliveryMethod?: 'firebase_storage' | 'github_releases' | 'external_url';
+  storageSource?: 'firebase_storage' | 'server_upload' | 'github_releases' | 'external_url' | 'legacy';
+  deliveryMethod?: 'firebase_storage' | 'server_upload' | 'github_releases' | 'external_url';
   updateId?: string;
   title?: string;
   externalDownloadUrl?: string;
@@ -5151,7 +5500,75 @@ export async function deleteChannelBanner(id: string): Promise<ChannelBannerReco
   return target;
 }
 
+const VOICE_MEDIA_CHUNK_CHARS = 700_000;
 
+export async function saveVoiceMediaToCloud(opts: {
+  mediaId: string;
+  buffer: Buffer;
+  mimeType: string;
+  fileName: string;
+  uploaderId: number;
+}): Promise<string | null> {
+  if (!firestoreClient || isFirestoreRestBackoffActive()) {
+    return null;
+  }
+  const cleanId = String(opts.mediaId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!cleanId || !opts.buffer || opts.buffer.length === 0) {
+    return null;
+  }
+  const mime = String(opts.mimeType || 'audio/mpeg').trim() || 'audio/mpeg';
+  const dataUrl = `data:${mime};base64,${opts.buffer.toString('base64')}`;
+  const createdAt = Date.now();
+  const baseDoc = {
+    id: cleanId,
+    folder: 'voice_messages',
+    fileName: String(opts.fileName || `${cleanId}.mp3`).slice(0, 120),
+    fileSize: opts.buffer.length,
+    fileType: mime,
+    uploaderId: Number(opts.uploaderId || 1),
+    createdAt,
+  };
 
+  try {
+    if (dataUrl.length <= VOICE_MEDIA_CHUNK_CHARS) {
+      await firestoreClient.collection('media_files').doc(cleanId).set({
+        ...baseDoc,
+        dataUrl,
+        chunkCount: 0,
+      });
+      return cleanId;
+    }
 
-
+    const chunks: string[] = [];
+    for (let i = 0; i < dataUrl.length; i += VOICE_MEDIA_CHUNK_CHARS) {
+      chunks.push(dataUrl.slice(i, i + VOICE_MEDIA_CHUNK_CHARS));
+    }
+    for (let i = 0; i < chunks.length; i += 4) {
+      const batch = chunks.slice(i, i + 4);
+      await Promise.all(
+        batch.map((chunkData, offset) => {
+          const chunkIndex = i + offset;
+          const chunkId = `${cleanId}__chunk_${chunkIndex}`;
+          return firestoreClient.collection('media_files').doc(chunkId).set({
+            id: chunkId,
+            parentId: cleanId,
+            chunkIndex,
+            data: chunkData,
+            uploaderId: Number(opts.uploaderId || 1),
+            createdAt,
+          });
+        })
+      );
+    }
+    await firestoreClient.collection('media_files').doc(cleanId).set({
+      ...baseDoc,
+      dataUrl: '',
+      chunkCount: chunks.length,
+    });
+    return cleanId;
+  } catch (err: any) {
+    handleFirestoreQuotaOrError(err, 'saveVoiceMediaToCloud', 'media_files');
+    console.warn('[Salim DB] Voice cloud media upload notice:', err?.message || err);
+    return null;
+  }
+}

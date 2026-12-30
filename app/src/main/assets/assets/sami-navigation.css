@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Salim Global Fixed Controls & Sticky Section Navigation CSS
+   - Keeps the main bottom control dock fixed in place across ALL sections
+   - Keeps Admin control tabs pinned at the top while scrolling any subsection
+   - Fits active channel/private chat rooms cleanly above the fixed dock
+   - Ensures sticky/fixed positioning works reliably on Android WebView
+   ========================================================================== */
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip !important;
+}
+
+/* Global fixed bottom navigation dock across EVERY section (not just channels) */
+.salim-nav-dock-wrap,
+nav.salim-nav-dock {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 50 !important;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Ensure single document scroll on non-homepage sections so sticky bars & fixed dock never drift */
+body:not(.salim-on-dashboard) main > div.flex-1 {
+  overflow: visible !important;
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+body.salim-on-channels main > div.flex-1 {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (min-width: 640px) {
+  body:not(.salim-on-dashboard):not(.salim-on-channels) main > div.flex-1 {
+    padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Homepage keeps its exact viewport-locked layout above the fixed bottom dock */
+.salim-hp-shell > main {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 640px) {
+  .salim-hp-shell > main {
+    padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Active Channel / Private Chat room: top header + messages + composer + fixed dock all fit cleanly */
+body.salim-in-chat main > div.flex-1 {
+  overflow: visible !important;
+  padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+[data-salim-chat-room="1"] {
+  height: calc(100vh - 102px) !important;
+  height: calc(100dvh - 102px - env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(100dvh - 102px - env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (min-width: 640px) {
+  body.salim-in-chat main > div.flex-1 {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  [data-salim-chat-room="1"] {
+    height: calc(100vh - 116px) !important;
+    height: calc(100dvh - 116px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - 116px - env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Sticky Admin section control tabs bar — stays pinned right at the top while scrolling */
+[data-salim-admin-tabs="1"] {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 35 !important;
+  background-color: rgba(11, 16, 26, 0.97) !important;
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65) !important;
+  margin-top: 2px !important;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+@media (max-width: 639px) {
+  [data-salim-admin-tabs="1"] {
+    display: -webkit-box !important;
+    display: -webkit-flex !important;
+    display: flex !important;
+    -webkit-flex-wrap: nowrap !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px !important;
+    padding: 6px !important;
+    border-radius: 16px !important;
+  }
+  [data-salim-admin-tabs="1"]::-webkit-scrollbar {
+    display: none;
+  }
+  [data-salim-admin-tabs="1"] > button {
+    -webkit-flex: 0 0 auto !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 8px 12px !important;
+    font-size: 11.5px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Sticky Channels section filter/search & back header convenience */
+[data-salim-sticky-bar="1"] {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+  background-color: rgba(11, 16, 26, 0.96) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Keep scroll target headings visible below sticky control bars */
+[data-salim-admin-section="1"],
+[data-salim-sticky-target="1"] {
+  scroll-margin-top: 72px;
+}
+
+/* Avoid double bottom space inside Settings/History inner wrappers */
+.sset-shell,
+.shis-shell {
+  padding-bottom: 16px !important;
+}
+
+/* Keep Admin outer container compact above the single cleared scroll region */
+body.salim-on-admin main > div.flex-1 > div.pb-24 {
+  padding-bottom: 16px !important;
+}
+
+/* Ensure AI Assistant composer stays cleanly visible right above the fixed bottom dock */
+.sami-ai-shell {
+  padding-bottom: 16px !important;
+}

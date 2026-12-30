@@ -333,8 +333,28 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (::webView.isInitialized && webView.canGoBack()) {
-                    webView.goBack()
+                if (::webView.isInitialized) {
+                    webView.evaluateJavascript(
+                        "(function(){try{if(typeof window.__samiHandleHardwareBack!=='function')return 'missing';return window.__samiHandleHardwareBack()?'true':'false';}catch(e){return 'missing';}})()"
+                    ) { raw ->
+                        if (isFinishing || isDestroyed) return@evaluateJavascript
+                        val result = (raw ?: "").trim().trim('"').lowercase()
+                        when (result) {
+                            "true" -> Unit
+                            "false" -> {
+                                isEnabled = false
+                                onBackPressedDispatcher.onBackPressed()
+                            }
+                            else -> {
+                                if (webView.canGoBack()) {
+                                    webView.goBack()
+                                } else {
+                                    isEnabled = false
+                                    onBackPressedDispatcher.onBackPressed()
+                                }
+                            }
+                        }
+                    }
                 } else {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
@@ -449,11 +469,19 @@ class MainActivity : ComponentActivity() {
 
     private fun extractDeepLinkJson(intent: Intent?): JSONObject? {
         val extras = intent?.extras ?: return null
+        val messageType = extras.getString("type") ?: ""
         val channelId = extras.getString("channelId") ?: ""
         val partnerId = extras.getString("partnerId") ?: ""
         val senderId = extras.getString("senderId") ?: ""
         val messageId = extras.getString("messageId") ?: ""
         val rawChatType = extras.getString("chatType") ?: ""
+        if (messageType == "app_update") {
+            return JSONObject().apply {
+                put("type", "app_update")
+                if (messageId.isNotBlank()) put("messageId", messageId)
+                put("fromNotification", true)
+            }
+        }
         if (channelId.isBlank() && partnerId.isBlank() && senderId.isBlank() && messageId.isBlank() && rawChatType.isBlank()) {
             return null
         }
@@ -463,6 +491,7 @@ class MainActivity : ComponentActivity() {
             "channel"
         }
         return JSONObject().apply {
+            if (messageType.isNotBlank()) put("type", messageType)
             put("chatType", chatType)
             if (chatType == "channel" && channelId.isNotBlank()) put("channelId", channelId)
             if (chatType == "private") {
@@ -961,11 +990,16 @@ class MainActivity : ComponentActivity() {
             try {
                 val cfg = JSONObject(configJson ?: "{}")
                 val targetVersionCode = cfg.optInt("versionCode", 0)
-                val downloadUrl = cfg.optString("downloadUrl", "").ifBlank {
-                    val securePath = cfg.optString("secureDownloadPath", "")
-                    if (!serverBase.isNullOrBlank() && securePath.isNotBlank()) {
-                        serverBase.trimEnd('/') + securePath
-                    } else ""
+                val rawDownloadUrl = cfg.optString("downloadUrl", "").trim()
+                val downloadUrl = when {
+                    rawDownloadUrl.startsWith("https://") || rawDownloadUrl.startsWith("http://") -> rawDownloadUrl
+                    rawDownloadUrl.startsWith("/") && !serverBase.isNullOrBlank() -> serverBase.trimEnd('/') + rawDownloadUrl
+                    else -> {
+                        val securePath = cfg.optString("secureDownloadPath", "").trim()
+                        if (!serverBase.isNullOrBlank() && securePath.isNotBlank()) {
+                            serverBase.trimEnd('/') + (if (securePath.startsWith("/")) securePath else "/$securePath")
+                        } else ""
+                    }
                 }
                 if (downloadUrl.isBlank()) {
                     emitUpdateProgress(JSONObject().apply {
@@ -981,7 +1015,8 @@ class MainActivity : ComponentActivity() {
                 val authObj = try { JSONObject(authJson ?: "{}") } catch (_: Throwable) { JSONObject() }
                 val bearerToken = authObj.optString("token", "")
                 val expectedSha = cfg.optString("sha256", "").lowercase()
-                val fileName = cfg.optString("fileName", "Salim-update.apk").ifBlank { "Salim-update.apk" }
+                val rawFileName = cfg.optString("fileName", "Salim-update.apk").ifBlank { "Salim-update.apk" }
+                val fileName = File(rawFileName).name.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "Salim-update.apk" }
                 val destFile = File(cacheDir, fileName)
 
                 downloadThread?.interrupt()

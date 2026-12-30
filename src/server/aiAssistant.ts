@@ -2323,7 +2323,7 @@ export async function sendVoiceMessageViaAi(opts: {
   navigation: AiNavigationDirective;
 }> {
   const cleanUrl = String(opts.audioUrl || '').trim();
-  if (!cleanUrl || (!cleanUrl.startsWith('/uploads/voice/') && !cleanUrl.startsWith('https://'))) {
+  if (!cleanUrl || (!cleanUrl.startsWith('/uploads/voice/') && !cleanUrl.startsWith('https://') && !cleanUrl.startsWith('cloud-media://'))) {
     throw new Error('رابط التسجيل الصوتي غير صالح.');
   }
   const channel = await getChannelById(String(opts.channelId || '').trim());

@@ -226,6 +226,10 @@ self.addEventListener('push', (event) => {
     senderName: payloadData.senderName || '',
     messageId,
     type: msgType,
+    versionCode: payloadData.versionCode ? Number(payloadData.versionCode) || payloadData.versionCode : '',
+    versionName: payloadData.versionName || '',
+    isMandatory: payloadData.isMandatory === true || payloadData.isMandatory === 'true',
+    republishedAt: payloadData.republishedAt ? Number(payloadData.republishedAt) || 0 : 0,
     title,
     body,
     fromNotification: true,
@@ -237,14 +241,19 @@ self.addEventListener('push', (event) => {
     badge: '/icon-192.png',
     vibrate: [250, 100, 250],
     silent: false,
-    requireInteraction: false,
+    requireInteraction: msgType === 'app_update',
     dir: 'rtl',
     lang: 'ar',
     timestamp: Number(payloadData.timestamp) || Date.now(),
     data: notifDetail,
-    tag: messageId ? `salim-msg-${messageId}` : data.tag || `salim-msg-${Date.now()}`,
+    tag:
+      msgType === 'app_update'
+        ? `salim-app-update-${payloadData.versionCode || 'latest'}-${payloadData.republishedAt || ''}`
+        : messageId
+          ? `salim-msg-${messageId}`
+          : data.tag || `salim-msg-${Date.now()}`,
     renotify: true,
-    actions: [{ action: 'open', title: 'فتح المحادثة' }],
+    actions: [{ action: 'open', title: msgType === 'app_update' ? 'تحميل التحديث' : 'فتح المحادثة' }],
   };
 
   event.waitUntil(

@@ -47,6 +47,8 @@ import {
   setGlobalUpdateDistribution,
   toggleIndividualUpdateDistribution,
   toggleAppUpdateVisibility,
+  setAppUpdateMandatory,
+  republishAppUpdate,
   publishExternalAppUpdate,
   updateAppUpdateDownloadUrl,
   rollbackAppUpdateToVersion,
@@ -57,6 +59,7 @@ import {
   updateChannelBanner,
   deleteChannelBanner,
   sanitizeBannerUrl,
+  saveVoiceMediaToCloud,
   type ChannelBannerLinkType,
 } from './db.ts';
 import {
@@ -1021,7 +1024,8 @@ apiRouter.get('/admin/channels/:channelId/recent-messages', async (req: Request,
       return res.status(400).json({ error: 'معرف القناة مطلوب' });
     }
     const limit = Math.max(1, Math.min(50, parseInt(String(req.query.limit || '15'), 10) || 15));
-    const all = await getChannelMessages(channelId, 200);
+    const fetchLimit = Math.min(200, Math.max(limit + 15, 30));
+    const all = await getChannelMessages(channelId, fetchLimit, undefined, { bypassCache: true });
     const eligible = all.filter((m) => m && m.id && !m.isDeleted).slice(-limit);
     const recent = eligible.map((m) => ({
       id: m.id,
@@ -1778,6 +1782,32 @@ apiRouter.post('/app-updates/inspect-apk', async (req: Request, res: Response) =
 });
 
 // Resumable Chunked Upload for APKs: Handles slow connections and resume without restarts
+const MAX_APK_UPLOAD_BYTES = 300 * 1024 * 1024;
+const MAX_APK_CHUNK_BYTES = 5 * 1024 * 1024;
+
+function sanitizeApkUploadId(raw: unknown): string {
+  const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 100);
+  return cleaned;
+}
+
+function resolveStagingApkPath(uploadsDir: string, uploadId: string): string | null {
+  const cleanId = sanitizeApkUploadId(uploadId);
+  if (!cleanId) return null;
+  const resolved = path.resolve(uploadsDir, `staging_${cleanId}.part`);
+  if (!resolved.startsWith(uploadsDir + path.sep)) return null;
+  return resolved;
+}
+
+function isValidHttpsUrl(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  try {
+    const parsed = new URL(raw.trim());
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 apiRouter.post('/app-updates/upload-chunk', async (req: Request, res: Response) => {
   try {
     const user = await requireVerifiedJwtUser(req, res);
@@ -1787,7 +1817,7 @@ apiRouter.post('/app-updates/upload-chunk', async (req: Request, res: Response) 
     }
 
     // Support both header-based binary streams and JSON body
-    const uploadId = req.headers['x-upload-id'] || req.body?.uploadId;
+    const rawUploadId = req.headers['x-upload-id'] || req.body?.uploadId;
     const rawOffset = req.headers['x-offset'] ?? req.body?.offset;
     const rawTotal = req.headers['x-total-size'] ?? req.body?.totalBytes;
     const offset = typeof rawOffset === 'string' ? parseInt(rawOffset, 10) : Number(rawOffset);
@@ -1796,19 +1826,33 @@ apiRouter.post('/app-updates/upload-chunk', async (req: Request, res: Response) 
     let chunkBuf: Buffer | null = null;
     if (Buffer.isBuffer(req.body)) {
       chunkBuf = req.body;
-    } else if (req.body?.chunkBase64) {
+    } else if (typeof req.body?.chunkBase64 === 'string') {
       chunkBuf = Buffer.from(req.body.chunkBase64, 'base64');
     }
 
-    if (!uploadId || isNaN(offset) || isNaN(totalBytes) || !chunkBuf || chunkBuf.length === 0) {
-      return res.status(400).json({ error: 'بيانات شريحة الرفع غير مكتملة' });
+    const cleanUploadId = sanitizeApkUploadId(rawUploadId);
+    if (
+      !cleanUploadId ||
+      !Number.isInteger(offset) ||
+      !Number.isInteger(totalBytes) ||
+      offset < 0 ||
+      totalBytes <= 0 ||
+      totalBytes > MAX_APK_UPLOAD_BYTES ||
+      !chunkBuf ||
+      chunkBuf.length === 0 ||
+      chunkBuf.length > MAX_APK_CHUNK_BYTES ||
+      offset + chunkBuf.length > totalBytes
+    ) {
+      return res.status(400).json({ error: 'بيانات شريحة الرفع غير صالحة أو تتجاوز الحد المسموح' });
     }
 
-    const cleanUploadId = String(uploadId).replace(/[^a-zA-Z0-9_\-]/g, '');
     const uploadsDir = path.resolve('data/uploads');
     if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
-    const stagingPath = path.resolve(uploadsDir, `staging_${cleanUploadId}.part`);
+    const stagingPath = resolveStagingApkPath(uploadsDir, cleanUploadId);
+    if (!stagingPath) {
+      return res.status(400).json({ error: 'معرّف الرفع غير صالح' });
+    }
 
     // Open and write chunk at designated offset
     const fd = fs.openSync(stagingPath, fs.existsSync(stagingPath) ? 'r+' : 'w');
@@ -1835,10 +1879,14 @@ apiRouter.post('/app-updates/upload-chunk', async (req: Request, res: Response) 
   }
 });
 
-apiRouter.get('/app-updates/upload-status/:uploadId', (req: Request, res: Response) => {
+apiRouter.get('/app-updates/upload-status/:uploadId', async (req: Request, res: Response) => {
   try {
-    const cleanUploadId = String(req.params.uploadId).replace(/[^a-zA-Z0-9_\-]/g, '');
-    const stagingPath = path.resolve('data/uploads', `staging_${cleanUploadId}.part`);
+    if (!(await requireUpdateAdmin(req, res))) return;
+    const uploadsDir = path.resolve('data/uploads');
+    const stagingPath = resolveStagingApkPath(uploadsDir, req.params.uploadId);
+    if (!stagingPath) {
+      return res.status(400).json({ error: 'معرّف الرفع غير صالح' });
+    }
 
     if (fs.existsSync(stagingPath)) {
       const stat = fs.statSync(stagingPath);
@@ -1850,8 +1898,9 @@ apiRouter.get('/app-updates/upload-status/:uploadId', (req: Request, res: Respon
   }
 });
 
-// Direct Publish endpoint for Firebase APK Updates
+// Direct Publish endpoint for Firebase / Chunked Server APK Updates
 apiRouter.post('/app-updates/publish-firebase', async (req: Request, res: Response) => {
+  let activeStagingPath: string | null = null;
   try {
     const user = await requireVerifiedJwtUser(req, res);
     if (!user) return;
@@ -1870,6 +1919,7 @@ apiRouter.post('/app-updates/publish-firebase', async (req: Request, res: Respon
       signingCertSha256: clientCertSha,
       storagePath: clientStoragePath,
       downloadUrl: clientDownloadUrl,
+      storageSource: clientStorageSource,
     } = req.body;
 
     const uploadsDir = path.resolve('data/uploads');
@@ -1880,13 +1930,11 @@ apiRouter.post('/app-updates/publish-firebase', async (req: Request, res: Respon
     let computedSha = '';
 
     if (uploadId) {
-      const cleanUploadId = String(uploadId).replace(/[^a-zA-Z0-9_\-]/g, '');
-      const stagingPath = path.resolve(uploadsDir, `staging_${cleanUploadId}.part`);
-
-      if (!fs.existsSync(stagingPath)) {
+      const stagingPath = resolveStagingApkPath(uploadsDir, uploadId);
+      if (!stagingPath || !fs.existsSync(stagingPath)) {
         return res.status(400).json({ error: 'لم يتم العثور على ملف التحديث المرفوع. يرجى إعادة إرفاق الملف.' });
       }
-
+      activeStagingPath = stagingPath;
       finalApkBuffer = fs.readFileSync(stagingPath);
       actualFileSize = finalApkBuffer.length;
       computedSha = crypto.createHash('sha256').update(finalApkBuffer).digest('hex');
@@ -1897,18 +1945,27 @@ apiRouter.post('/app-updates/publish-firebase', async (req: Request, res: Respon
 
     // Inspect APK buffer if uploaded through staging
     let vCode = clientVerCode ? Math.floor(Number(clientVerCode)) : currentCode + 1;
-    let vName = clientVerName ? String(clientVerName).trim() : `1.4.${vCode - 15}`;
-    let sha = (clientSha || computedSha).toLowerCase();
-    let certSha = clientCertSha || '0D:63:B2:B2:24:6D:8A:3A:B5:3D:0A:DE:6F:C7:22:22:5E:82:C7:45:DA:02:D3:4C:9E:E9:01:4F:2A:89:4A:3F';
+    if (!Number.isInteger(vCode) || vCode <= 0) {
+      return res.status(400).json({ error: 'رقم الإصدار (versionCode) غير صالح.' });
+    }
+    let vName = clientVerName ? String(clientVerName).trim().slice(0, 64) : `1.4.${vCode - 15}`;
+    let sha = (typeof clientSha === 'string' && clientSha ? clientSha : computedSha).toLowerCase();
+    let certSha =
+      typeof clientCertSha === 'string' && clientCertSha
+        ? clientCertSha
+        : '0D:63:B2:B2:24:6D:8A:3A:B5:3D:0A:DE:6F:C7:22:22:5E:82:C7:45:DA:02:D3:4C:9E:E9:01:4F:2A:89:4A:3F';
 
-    if (finalApkBuffer) {
+    const safeFileName = path.basename(String(fileName || `Salim-v${vName}.apk`)).replace(/[^a-zA-Z0-9._-]/g, '_');
+
+    if (finalApkBuffer && activeStagingPath) {
       const inspectRes = await inspectApkBuffer({
         buffer: finalApkBuffer,
-        fileName: fileName || `Salim-v${vName}.apk`,
+        fileName: safeFileName,
         publishedVersionCode: currentCode,
       });
 
       if (!inspectRes.valid && inspectRes.errors.length > 0) {
+        try { fs.unlinkSync(activeStagingPath); } catch {}
         return res.status(400).json({ error: inspectRes.errors.join(' | ') });
       }
 
@@ -1919,15 +1976,27 @@ apiRouter.post('/app-updates/publish-firebase', async (req: Request, res: Respon
         certSha = inspectRes.signingCertificate.sha256Fingerprint;
       }
 
-      // Promote staging file to final cached APK file
-      const finalApkPath = path.resolve(uploadsDir, `salim_update_v${vCode}.apk`);
-      fs.writeFileSync(finalApkPath, finalApkBuffer);
+      if (vCode <= currentCode) {
+        try { fs.unlinkSync(activeStagingPath); } catch {}
+        return res.status(400).json({
+          error: `رقم الإصدار الجديد (${vCode}) يجب أن يكون أكبر من الإصدار الحالي المنشور (${currentCode}) لكي يقبله نظام Android.`,
+        });
+      }
 
-      // Clean staging file
+      // Release buffer reference before moving staging file to final APK path (avoids doubling RAM)
+      finalApkBuffer = null;
+      const finalApkPath = path.resolve(uploadsDir, `salim_update_v${vCode}.apk`);
+      if (!finalApkPath.startsWith(uploadsDir + path.sep)) {
+        try { fs.unlinkSync(activeStagingPath); } catch {}
+        return res.status(400).json({ error: 'مسار حفظ التحديث غير صالح' });
+      }
       try {
-        const cleanUploadId = String(uploadId).replace(/[^a-zA-Z0-9_\-]/g, '');
-        fs.unlinkSync(path.resolve(uploadsDir, `staging_${cleanUploadId}.part`));
-      } catch {}
+        fs.renameSync(activeStagingPath, finalApkPath);
+      } catch {
+        fs.copyFileSync(activeStagingPath, finalApkPath);
+        try { fs.unlinkSync(activeStagingPath); } catch {}
+      }
+      activeStagingPath = null;
     }
 
     if (vCode <= currentCode) {
@@ -1937,16 +2006,27 @@ apiRouter.post('/app-updates/publish-firebase', async (req: Request, res: Respon
     }
 
     const now = Date.now();
-    const storagePath = clientStoragePath || `apk_releases/salim_v${vCode}_${sha.slice(0, 10)}.apk`;
+    const isServerUpload = clientStorageSource === 'server_upload' || (Boolean(uploadId) && !clientDownloadUrl);
+    const resolvedStorageSource = isServerUpload ? ('server_upload' as const) : ('firebase_storage' as const);
+    const storagePath =
+      typeof clientStoragePath === 'string' && clientStoragePath
+        ? clientStoragePath.slice(0, 240)
+        : isServerUpload
+          ? `server_uploads/salim_update_v${vCode}.apk`
+          : `apk_releases/salim_v${vCode}_${sha.slice(0, 10)}.apk`;
 
-    // Construct authoritative Firebase Storage Download URL
-    // Format: https://firebasestorage.googleapis.com/v0/b/<storageBucket>/o/<storagePath>?alt=media
     const storageBucket = `${projectId}.firebasestorage.app`;
-    const firebaseDownloadUrl =
-      clientDownloadUrl ||
-      `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(storageBucket)}/o/${encodeURIComponent(storagePath)}?alt=media`;
-
     const secureDownloadPath = `/api/app-updates/download/v_${vCode}`;
+    const rawValidatedUrl = isValidHttpsUrl(clientDownloadUrl) ? String(clientDownloadUrl).trim() : '';
+    const validatedClientUrl = rawValidatedUrl.replace(
+      /^https:\/\/ais-dev-([^/]+)/i,
+      'https://ais-pre-$1'
+    );
+    const finalDownloadUrl =
+      validatedClientUrl ||
+      (isServerUpload
+        ? secureDownloadPath
+        : `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(storageBucket)}/o/${encodeURIComponent(storagePath)}?alt=media`);
 
     const updateRecord = {
       id: `v_${vCode}`,
@@ -1954,14 +2034,14 @@ apiRouter.post('/app-updates/publish-firebase', async (req: Request, res: Respon
       versionCode: vCode,
       versionName: vName,
       title: `تحديث Salim v${vName}`,
-      description: description ? String(description).trim() : 'تحديث جديد لتحسين الأداء وتجربة المستخدم.',
-      downloadUrl: firebaseDownloadUrl,
+      description: description ? String(description).trim().slice(0, 2000) : 'تحديث جديد لتحسين الأداء وتجربة المستخدم.',
+      downloadUrl: finalDownloadUrl,
       secureDownloadPath,
       storagePath,
-      storageSource: 'firebase_storage' as const,
-      deliveryMethod: 'firebase_storage' as const,
+      storageSource: resolvedStorageSource,
+      deliveryMethod: resolvedStorageSource,
       fileSize: actualFileSize || (req.body.fileSize ? Math.floor(Number(req.body.fileSize)) : 28000000),
-      fileName: fileName || `Salim-v${vName}.apk`,
+      fileName: safeFileName,
       applicationId: 'com.salim.tradingchallengetracker',
       sha256: sha,
       signingCertSha256: certSha,
@@ -2064,6 +2144,71 @@ apiRouter.post('/app-updates/toggle-individual', async (req: Request, res: Respo
     return res.json({ success: true, update: updated });
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || 'فشل تغيير حالة التحديث الفردي' });
+  }
+});
+
+apiRouter.post('/app-updates/set-mandatory', async (req: Request, res: Response) => {
+  try {
+    if (!(await requireUpdateAdmin(req, res))) return;
+    const { updateId, versionCode, isMandatory } = req.body || {};
+    if (typeof isMandatory !== 'boolean') {
+      return res.status(400).json({ error: 'يجب تحديد وضعية التحديث (اختياري أو إجباري)' });
+    }
+    const targetKey = updateId || versionCode;
+    if (!targetKey) {
+      return res.status(400).json({ error: 'معرّف التحديث مطلوب' });
+    }
+    const updated = await setAppUpdateMandatory(targetKey, isMandatory);
+    return res.json({
+      success: true,
+      message: isMandatory
+        ? `تم تحويل التحديث v${updated.versionName} إلى إجباري.`
+        : `تم تحويل التحديث v${updated.versionName} إلى اختياري.`,
+      update: updated,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'فشل تغيير وضعية التحديث' });
+  }
+});
+
+apiRouter.post('/app-updates/republish', async (req: Request, res: Response) => {
+  try {
+    const admin = await requireUpdateAdmin(req, res);
+    if (!admin) return;
+    const { updateId, versionCode, isMandatory } = req.body || {};
+    const targetKey = updateId || versionCode;
+    if (!targetKey) {
+      return res.status(400).json({ error: 'معرّف التحديث مطلوب' });
+    }
+    const republished = await republishAppUpdate(targetKey, {
+      isMandatory: typeof isMandatory === 'boolean' ? isMandatory : undefined,
+      actorName: admin.displayName || admin.username || 'Salim',
+    });
+
+    try {
+      await sendNotificationToUsers([], {
+        title: republished.isMandatory
+          ? `🔒 تحديث إجباري: Salim v${republished.versionName}`
+          : `🚀 تحديث جديد متوفر: Salim v${republished.versionName}`,
+        body: (republished.description || 'اضغط هنا لتنزيل التحديث الجديد الآن.').slice(0, 150),
+        chatType: 'channel',
+        data: {
+          type: 'app_update',
+          versionCode: String(republished.versionCode),
+          versionName: republished.versionName,
+          isMandatory: String(Boolean(republished.isMandatory)),
+          republishedAt: String(republished.republishedAt || Date.now()),
+        },
+      });
+    } catch {}
+
+    return res.json({
+      success: true,
+      message: `تمت إعادة نشر التحديث v${republished.versionName} (${republished.isMandatory ? 'إجباري' : 'اختياري'}) وإرسال إشعار لجميع المستخدمين!`,
+      update: republished,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'فشل إعادة نشر التحديث' });
   }
 });
 
@@ -2333,7 +2478,18 @@ apiRouter.post('/ai-assistant/send-voice', requireMainOwnerSalimJwt, async (req:
     }
     fs.writeFileSync(resolvedPath, audioBuf);
 
-    const audioUrl = `/uploads/voice/${savedName}`;
+    // Persist voice audio in Firestore media_files so Android phones & shared URLs play it natively via Yb/Qb
+    const mediaId = `voice_ai_${Date.now()}_${crypto.randomBytes(5).toString('hex')}`;
+    const storedMediaId = await saveVoiceMediaToCloud({
+      mediaId,
+      buffer: audioBuf,
+      mimeType: detected.mime,
+      fileName: savedName,
+      uploaderId: senderId,
+    });
+    const audioUrl = storedMediaId
+      ? `/uploads/voice/${savedName}?mediaId=${encodeURIComponent(storedMediaId)}`
+      : `/uploads/voice/${savedName}`;
     const result = await sendVoiceMessageViaAi({
       actionId,
       senderId,

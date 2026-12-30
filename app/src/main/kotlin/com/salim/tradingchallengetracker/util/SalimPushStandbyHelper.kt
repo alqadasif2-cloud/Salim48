@@ -635,6 +635,7 @@ object SalimPushStandbyHelper {
                     putExtra("senderId", senderId)
                     putExtra("messageId", dedupeKey)
                     putExtra("senderName", senderName)
+                    putExtra("type", messageType)
                 }
                 val reqCode = dedupeKey.hashCode()
                 val piFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

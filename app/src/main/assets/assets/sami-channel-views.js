@@ -95,26 +95,126 @@
     return getGuestViewerKey();
   }
 
+  function isAndroidLocalAssetOrigin() {
+    try {
+      if (typeof window === 'undefined' || !window.location) return false;
+      var host = String(window.location.hostname || '').toLowerCase();
+      var proto = String(window.location.protocol || '').toLowerCase();
+      return (
+        host === 'appassets.androidplatform.net' ||
+        host === 'appassets.local' ||
+        proto === 'file:'
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function sanitizeBaseUrl(raw) {
+    var clean = String(raw || '').trim().replace(/\/+$/, '');
+    if (!clean || !/^https?:\/\//i.test(clean)) return '';
+    if (
+      clean.indexOf('wrwn7qrad4n') !== -1 ||
+      clean.indexOf('rpvmvaahv4u3nbrp2mr4yz') !== -1
+    ) {
+      return '';
+    }
+    return clean;
+  }
+
   function getApiUrl(path) {
     try {
-      if (typeof window.__samiApiUrl === 'function') {
+      if (!path) return path;
+      if (/^https?:\/\//i.test(path)) return path;
+      if (typeof window !== 'undefined' && typeof window.__samiApiUrl === 'function') {
         return window.__samiApiUrl(path);
       }
-      var customBase =
-        typeof localStorage !== 'undefined'
-          ? (localStorage.getItem('sami_push_server_base_url') || '').trim()
-          : '';
-      if (customBase && /^https?:\/\//i.test(customBase)) {
-        return customBase.replace(/\/+$/, '') + path;
+      if (typeof window !== 'undefined' && typeof window._samiApiUrl === 'function') {
+        return window._samiApiUrl(path);
+      }
+      var isApk = isAndroidLocalAssetOrigin();
+      var base = '';
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.getSamiServerBaseUrl === 'function'
+      ) {
+        base = sanitizeBaseUrl(window.getSamiServerBaseUrl());
+      }
+      if (!base && isApk && typeof localStorage !== 'undefined') {
+        base = sanitizeBaseUrl(localStorage.getItem('sami_push_server_url') || '');
+      }
+      if (
+        !base &&
+        isApk &&
+        typeof window !== 'undefined' &&
+        window.SamiBridge &&
+        typeof window.SamiBridge.getRemoteServerUrl === 'function'
+      ) {
+        base = sanitizeBaseUrl(window.SamiBridge.getRemoteServerUrl() || '');
+      }
+      if (!base && isApk && typeof localStorage !== 'undefined') {
+        base = sanitizeBaseUrl(localStorage.getItem('sami_push_server_base_url') || '');
+      }
+      if (!base && isApk && typeof window !== 'undefined' && window.DEFAULT_SAMI_SERVER_URL) {
+        base = sanitizeBaseUrl(window.DEFAULT_SAMI_SERVER_URL);
+      }
+      if (!base && isApk) {
+        base = 'https://ais-pre-oidvpecjr6xxwt5d6dhbyl-877998647748.europe-west2.run.app';
+      }
+      if (base) {
+        return base + path;
       }
     } catch (_) {}
     return path;
   }
 
+  function parseJsonSafe(resp) {
+    return resp
+      .text()
+      .then(function (txt) {
+        var parsed = null;
+        if (txt) {
+          try {
+            parsed = JSON.parse(txt);
+          } catch (_) {
+            parsed = null;
+          }
+        }
+        return { ok: resp.ok, status: resp.status, data: parsed };
+      })
+      .catch(function () {
+        return { ok: resp.ok, status: resp.status, data: null };
+      });
+  }
+
+  function getAuthToken(explicitUser) {
+    try {
+      var sessionUser = getSessionRaw();
+      if (
+        explicitUser &&
+        explicitUser.token &&
+        (!sessionUser ||
+          !sessionUser.token ||
+          Number(explicitUser.id) === Number(sessionUser.id))
+      ) {
+        if (!sessionUser || !sessionUser.token) return String(explicitUser.token);
+        return String(sessionUser.token || explicitUser.token);
+      }
+      if (sessionUser && sessionUser.token) return String(sessionUser.token);
+      if (explicitUser && explicitUser.token) return String(explicitUser.token);
+      if (typeof localStorage !== 'undefined') {
+        var tok = localStorage.getItem('sami_jwt_token');
+        if (tok) return String(tok);
+      }
+    } catch (_) {}
+    return '';
+  }
+
   function getAuthHeaders(explicitUser) {
     var headers = { 'Content-Type': 'application/json' };
     try {
-      var u = getSessionRaw() || explicitUser;
+      var sessionUser = getSessionRaw();
+      var u = (sessionUser && sessionUser.id ? sessionUser : null) || explicitUser;
       if (u && u.id) {
         headers['x-sami-session'] = encodeURIComponent(
           JSON.stringify({
@@ -125,19 +225,34 @@
             isGuest: Boolean(u.isGuest),
           })
         );
-        if (u.token) {
-          headers.Authorization = 'Bearer ' + u.token;
-        }
       }
-      if (!headers.Authorization && explicitUser && explicitUser.token) {
-        headers.Authorization = 'Bearer ' + explicitUser.token;
-      }
-      if (!headers.Authorization && typeof localStorage !== 'undefined') {
-        var tok = localStorage.getItem('sami_jwt_token');
-        if (tok) headers.Authorization = 'Bearer ' + tok;
+      var token = getAuthToken(explicitUser);
+      if (token) {
+        headers.Authorization = 'Bearer ' + token;
       }
     } catch (_) {}
     return headers;
+  }
+
+  function formatApiErrorAr(res, fallbackMsg) {
+    var serverErr =
+      res && res.data && typeof res.data.error === 'string' && res.data.error.trim()
+        ? res.data.error.trim()
+        : '';
+    if (res && res.status === 401) {
+      return (
+        serverErr ||
+        'انتهت صلاحية الجلسة أو يلزم تسجيل الدخول مجدداً لعرض إعدادات المشاهدات ورسائل القنوات.'
+      );
+    }
+    if (res && res.status === 403) {
+      return serverErr || 'هذا الحساب غير مصرح له بإدارة المشاهدات.';
+    }
+    if (res && res.status === 404) {
+      return serverErr || 'تعذر الوصول إلى نقطة خدمة المشاهدات على الخادم (404).';
+    }
+    if (serverErr) return serverErr;
+    return fallbackMsg || 'تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.';
   }
 
   function notifyListeners() {
@@ -233,7 +348,7 @@
 
     fetch(getApiUrl('/api/channels/' + encodeURIComponent(channelId) + '/messages/views'), {
       method: 'POST',
-      headers: getAuthHeaders(),
+      headers: getAuthHeaders(currentUser),
       body: JSON.stringify({
         messageIds: batch,
         viewerKey: viewerKey,
@@ -502,6 +617,99 @@
     );
   }
 
+  var VIEWS_CONFIG_CACHE_KEY = 'sami_channel_views_config_v1';
+  var FIRESTORE_VIEWS_CONFIG_URL =
+    'https://firestore.googleapis.com/v1/projects/gen-lang-client-0204359963/databases/ai-studio-salimtradingchal-bcaa5f8f-e98b-4bbc-970c-93cebfd67fe2/documents/counters/channel_views_config';
+
+  function loadCachedViewsConfig() {
+    try {
+      if (typeof localStorage === 'undefined') return { perChannel: {}, updatedAt: 0 };
+      var raw = localStorage.getItem(VIEWS_CONFIG_CACHE_KEY);
+      if (!raw) return { perChannel: {}, updatedAt: 0 };
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.perChannel && typeof parsed.perChannel === 'object') {
+        return {
+          perChannel: parsed.perChannel,
+          updatedAt: Number(parsed.updatedAt || 0),
+        };
+      }
+    } catch (_) {}
+    return { perChannel: {}, updatedAt: 0 };
+  }
+
+  function saveCachedViewsConfig(perChannelMap, updatedAt) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      if (!perChannelMap || typeof perChannelMap !== 'object') return;
+      localStorage.setItem(
+        VIEWS_CONFIG_CACHE_KEY,
+        JSON.stringify({
+          perChannel: perChannelMap,
+          updatedAt: Number(updatedAt || Date.now()),
+        })
+      );
+    } catch (_) {}
+  }
+
+  function decodeFirestoreValue(val) {
+    if (!val || typeof val !== 'object') return undefined;
+    if ('booleanValue' in val) return Boolean(val.booleanValue);
+    if ('integerValue' in val) return Number(val.integerValue);
+    if ('doubleValue' in val) return Number(val.doubleValue);
+    if ('stringValue' in val) return String(val.stringValue);
+    if ('nullValue' in val) return null;
+    if (val.mapValue && val.mapValue.fields) {
+      var out = {};
+      var keys = Object.keys(val.mapValue.fields);
+      for (var i = 0; i < keys.length; i++) {
+        out[keys[i]] = decodeFirestoreValue(val.mapValue.fields[keys[i]]);
+      }
+      return out;
+    }
+    return undefined;
+  }
+
+  function fetchViewsConfigFromFirestoreRest() {
+    return fetch(FIRESTORE_VIEWS_CONFIG_URL, { method: 'GET', cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then(function (doc) {
+        if (!doc || !doc.fields) return null;
+        var decoded = decodeFirestoreValue({ mapValue: { fields: doc.fields } });
+        if (decoded && decoded.perChannel && typeof decoded.perChannel === 'object') {
+          return {
+            perChannel: decoded.perChannel,
+            updatedAt: Number(decoded.updatedAt || 0),
+          };
+        }
+        return null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function mergePerChannelMaps(a, b) {
+    var out = {};
+    var mapA = a && typeof a === 'object' ? a : {};
+    var mapB = b && typeof b === 'object' ? b : {};
+    var keys = Object.keys(mapA).concat(Object.keys(mapB));
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!k || Object.prototype.hasOwnProperty.call(out, k)) continue;
+      var ra = mapA[k];
+      var rb = mapB[k];
+      if (ra && rb) {
+        out[k] = Number(rb.updatedAt || 0) >= Number(ra.updatedAt || 0) ? rb : ra;
+      } else {
+        out[k] = rb || ra;
+      }
+    }
+    return out;
+  }
+
   function getDefaultRule() {
     return {
       enabled: false,
@@ -546,7 +754,9 @@
     var channels = channelsState[0];
     var setChannels = channelsState[1];
 
-    var perChannelState = R.useState({});
+    var perChannelState = R.useState(function () {
+      return loadCachedViewsConfig().perChannel || {};
+    });
     var perChannel = perChannelState[0];
     var setPerChannel = perChannelState[1];
 
@@ -606,6 +816,23 @@
     var applyingLast = applyingLastState[0];
     var setApplyingLast = applyingLastState[1];
 
+    var channelsErrorState = R.useState('');
+    var channelsError = channelsErrorState[0];
+    var setChannelsError = channelsErrorState[1];
+
+    var configErrorState = R.useState('');
+    var configError = configErrorState[0];
+    var setConfigError = configErrorState[1];
+
+    var recentErrorState = R.useState('');
+    var recentError = recentErrorState[0];
+    var setRecentError = recentErrorState[1];
+
+    var loadReqSeqRef = R.useRef(0);
+    var recentReqSeqRef = R.useRef(0);
+    var selectedChannelIdRef = R.useRef('');
+    selectedChannelIdRef.current = selectedChannelId;
+
     var syncEditorFromRule = function (rule) {
       var r = rule || getDefaultRule();
       setEnabled(Boolean(r.enabled));
@@ -616,66 +843,161 @@
       setDelayMinutes(String(r.delayMinutes != null ? r.delayMinutes : 3));
     };
 
-    R.useEffect(function () {
-      var cancelled = false;
+    var loadChannelsAndConfig = function () {
+      var seq = ++loadReqSeqRef.current;
       setLoading(true);
+      setChannelsError('');
+      setConfigError('');
       var headers = getAuthHeaders(currentUser);
       Promise.all([
-        fetch(getApiUrl('/api/channels'), { method: 'GET', headers: headers })
-          .then(function (r) {
-            return r.ok ? r.json() : null;
-          })
+        fetch(getApiUrl('/api/channels'), {
+          method: 'GET',
+          headers: headers,
+          cache: 'no-store',
+        })
+          .then(parseJsonSafe)
           .catch(function () {
-            return null;
+            return { ok: false, status: 0, data: null };
           }),
-        fetch(getApiUrl('/api/admin/channel-views-config'), { method: 'GET', headers: headers })
-          .then(function (r) {
-            return r.ok ? r.json() : null;
-          })
+        fetch(getApiUrl('/api/admin/channel-views-config'), {
+          method: 'GET',
+          headers: headers,
+          cache: 'no-store',
+        })
+          .then(parseJsonSafe)
           .catch(function () {
-            return null;
+            return { ok: false, status: 0, data: null };
           }),
       ])
         .then(function (results) {
-          if (cancelled) return;
-          var chData = results[0];
-          var cfgData = results[1];
-          var chList =
-            chData && Array.isArray(chData.channels) ? chData.channels : [];
-          var pc =
-            cfgData &&
-            cfgData.config &&
-            cfgData.config.perChannel &&
-            typeof cfgData.config.perChannel === 'object'
-              ? cfgData.config.perChannel
-              : {};
+          if (seq !== loadReqSeqRef.current) return;
+          var chRes = results[0];
+          var cfgRes = results[1];
 
-          setChannels(chList);
-          setPerChannel(pc);
+          var chList = null;
+          if (chRes && chRes.ok && chRes.data && Array.isArray(chRes.data.channels)) {
+            chList = chRes.data.channels;
+            setChannels(chList);
+            setChannelsError('');
+          } else {
+            setChannelsError(
+              formatApiErrorAr(
+                chRes,
+                'تعذر جلب قائمة القنوات من الخادم. تأكد من الاتصال ثم اضغط إعادة المحاولة.'
+              )
+            );
+          }
 
-          var initialId = '';
-          for (var i = 0; i < chList.length; i++) {
-            var ch = chList[i];
-            if (ch && ch.id && pc[ch.id] && pc[ch.id].enabled) {
-              initialId = ch.id;
-              break;
+          var pc = null;
+          var pcUpdatedAt = 0;
+          var serverConfigOk = Boolean(
+            cfgRes &&
+              cfgRes.ok &&
+              cfgRes.data &&
+              cfgRes.data.config &&
+              cfgRes.data.config.perChannel &&
+              typeof cfgRes.data.config.perChannel === 'object'
+          );
+
+          var finalizeAfterConfig = function (resolvedPc, resolvedUpdatedAt, hadServerErr) {
+            if (seq !== loadReqSeqRef.current) return;
+            var localSaved = loadCachedViewsConfig();
+            var mergedPc = resolvedPc
+              ? mergePerChannelMaps(localSaved.perChannel, resolvedPc)
+              : localSaved.perChannel;
+            var nextUpdatedAt = Math.max(
+              Number(localSaved.updatedAt || 0),
+              Number(resolvedUpdatedAt || 0)
+            );
+            if (resolvedPc) {
+              saveCachedViewsConfig(mergedPc, nextUpdatedAt || Date.now());
             }
-          }
-          if (!initialId && chList.length > 0 && chList[0] && chList[0].id) {
-            initialId = chList[0].id;
-          }
-          if (initialId) {
-            setSelectedChannelId(initialId);
-            syncEditorFromRule(pc[initialId]);
+            if (Object.keys(mergedPc).length > 0 || serverConfigOk) {
+              setPerChannel(mergedPc);
+            }
+            if (!hadServerErr || resolvedPc) {
+              setConfigError('');
+            } else {
+              setConfigError(
+                formatApiErrorAr(
+                  cfgRes,
+                  'تعذر جلب إعدادات المشاهدات من الخادم.'
+                )
+              );
+            }
+
+            if (chList && chList.length > 0) {
+              var curSelected = selectedChannelIdRef.current;
+              var stillExists = false;
+              if (curSelected) {
+                for (var s = 0; s < chList.length; s++) {
+                  if (chList[s] && chList[s].id === curSelected) {
+                    stillExists = true;
+                    break;
+                  }
+                }
+              }
+              var rulesMap = mergedPc || perChannel || {};
+              var nextId = stillExists ? curSelected : '';
+              if (!nextId) {
+                for (var i = 0; i < chList.length; i++) {
+                  var ch = chList[i];
+                  if (ch && ch.id && rulesMap[ch.id] && rulesMap[ch.id].enabled) {
+                    nextId = ch.id;
+                    break;
+                  }
+                }
+              }
+              if (!nextId && chList[0] && chList[0].id) {
+                nextId = chList[0].id;
+              }
+              if (nextId) {
+                setSelectedChannelId(nextId);
+                if (!stillExists || resolvedPc || Object.keys(rulesMap).length > 0) {
+                  syncEditorFromRule(rulesMap[nextId]);
+                }
+              }
+            }
+          };
+
+          if (serverConfigOk) {
+            pc = cfgRes.data.config.perChannel;
+            pcUpdatedAt = Number(cfgRes.data.config.updatedAt || 0);
+            finalizeAfterConfig(pc, pcUpdatedAt, false);
+          } else {
+            // Resilient fallback to Firestore REST so previously enabled channels stay visible even on APK / transient server error
+            return fetchViewsConfigFromFirestoreRest().then(function (cloudCfg) {
+              if (cloudCfg) {
+                finalizeAfterConfig(cloudCfg.perChannel, cloudCfg.updatedAt, true);
+              } else {
+                finalizeAfterConfig(null, 0, true);
+              }
+            });
           }
         })
         .finally(function () {
-          if (!cancelled) setLoading(false);
+          if (seq === loadReqSeqRef.current) setLoading(false);
         });
-      return function () {
-        cancelled = true;
-      };
-    }, [currentUser && currentUser.id]);
+    };
+
+    var tokenFingerprint = getAuthToken(currentUser);
+
+    R.useEffect(
+      function () {
+        loadChannelsAndConfig();
+      },
+      [currentUser && currentUser.id, tokenFingerprint]
+    );
+
+    R.useEffect(
+      function () {
+        if (!expanded) return;
+        if (channels.length === 0 || channelsError || configError) {
+          loadChannelsAndConfig();
+        }
+      },
+      [expanded]
+    );
 
     var selectLastN = function (list, n) {
       var arr = Array.isArray(list) ? list : [];
@@ -693,12 +1015,16 @@
     };
 
     var fetchRecentForChannel = function (chId, preferredLastCount) {
+      var seq = ++recentReqSeqRef.current;
       if (!chId) {
         setRecentMessages([]);
         setSelectedMsgIds([]);
+        setRecentError('');
+        setLoadingRecent(false);
         return;
       }
       setLoadingRecent(true);
+      setRecentError('');
       fetch(
         getApiUrl(
           '/api/admin/channels/' +
@@ -708,25 +1034,39 @@
         {
           method: 'GET',
           headers: getAuthHeaders(currentUser),
+          cache: 'no-store',
         }
       )
-        .then(function (r) {
-          return r.ok ? r.json() : null;
-        })
-        .then(function (data) {
-          var list = data && Array.isArray(data.messages) ? data.messages : [];
+        .then(parseJsonSafe)
+        .then(function (res) {
+          if (seq !== recentReqSeqRef.current) return;
+          if (!res || !res.ok || !res.data || !Array.isArray(res.data.messages)) {
+            setRecentMessages([]);
+            setSelectedMsgIds([]);
+            setRecentError(
+              formatApiErrorAr(
+                res,
+                'تعذر جلب أحدث رسائل القناة من الخادم.'
+              )
+            );
+            return;
+          }
+          var list = res.data.messages;
           setRecentMessages(list);
+          setRecentError('');
           selectLastN(
             list,
             preferredLastCount != null ? preferredLastCount : lastCount
           );
         })
         .catch(function () {
+          if (seq !== recentReqSeqRef.current) return;
           setRecentMessages([]);
           setSelectedMsgIds([]);
+          setRecentError('تعذر الاتصال بالخادم لجلب أحدث رسائل القناة.');
         })
         .finally(function () {
-          setLoadingRecent(false);
+          if (seq === recentReqSeqRef.current) setLoadingRecent(false);
         });
     };
 
@@ -735,7 +1075,7 @@
         if (!expanded || !selectedChannelId) return;
         fetchRecentForChannel(selectedChannelId, lastCount);
       },
-      [expanded, selectedChannelId]
+      [expanded, selectedChannelId, tokenFingerprint]
     );
 
     var selectChannel = function (chId) {
@@ -769,7 +1109,7 @@
       }
     }
 
-    var saveChannelRule = function (targetChannelId, rulePayload, successVerb) {
+    var saveChannelRule = function (targetChannelId, rulePayload, successVerb, onError) {
       if (!targetChannelId || saving) return;
       setSaving(true);
       setNotice(null);
@@ -789,18 +1129,17 @@
         headers: getAuthHeaders(currentUser),
         body: JSON.stringify(body),
       })
-        .then(function (r) {
-          return r.json().then(function (j) {
-            return { ok: r.ok, data: j };
-          });
-        })
+        .then(parseJsonSafe)
         .then(function (res) {
           if (!res.ok || !res.data || !res.data.success) {
-            throw new Error((res.data && res.data.error) || 'تعذر حفظ الإعدادات');
+            throw new Error(formatApiErrorAr(res, 'تعذر حفظ الإعدادات'));
           }
           var nextPerChannel =
             (res.data.config && res.data.config.perChannel) || {};
+          var nextUpdatedAt = Number((res.data.config && res.data.config.updatedAt) || Date.now());
+          saveCachedViewsConfig(nextPerChannel, nextUpdatedAt);
           setPerChannel(nextPerChannel);
+          setConfigError('');
           if (targetChannelId === selectedChannelId) {
             syncEditorFromRule(nextPerChannel[targetChannelId]);
           }
@@ -822,6 +1161,11 @@
           });
         })
         .catch(function (err) {
+          if (typeof onError === 'function') {
+            try {
+              onError();
+            } catch (_) {}
+          }
           setNotice({
             type: 'err',
             text: (err && err.message) || 'تعذر حفظ الإعدادات',
@@ -1035,16 +1379,77 @@
               )
             ),
 
+          configError &&
+            R.createElement(
+              'div',
+              {
+                className:
+                  'bg-rose-500/15 border border-rose-500/40 rounded-xl px-3 py-2 text-[11px] font-bold text-rose-200 flex items-center justify-between gap-2',
+              },
+              R.createElement('span', { className: 'leading-relaxed' }, configError),
+              R.createElement(
+                'button',
+                {
+                  type: 'button',
+                  onClick: loadChannelsAndConfig,
+                  disabled: loading,
+                  className:
+                    'px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-[10.5px] font-black text-white shrink-0 cursor-pointer',
+                },
+                loading ? '...' : 'إعادة المحاولة'
+              )
+            ),
+
           // Channel Picker
           R.createElement(
             'div',
             { className: 'space-y-1.5' },
             R.createElement(
-              'label',
-              { className: 'block text-[11px] font-black text-amber-300' },
-              '1) اختر القناة لتخصيص مشاهداتها:'
+              'div',
+              { className: 'flex items-center justify-between gap-2' },
+              R.createElement(
+                'label',
+                { className: 'block text-[11px] font-black text-amber-300' },
+                '1) اختر القناة لتخصيص مشاهداتها:'
+              ),
+              R.createElement(
+                'button',
+                {
+                  type: 'button',
+                  disabled: loading,
+                  onClick: function () {
+                    loadChannelsAndConfig();
+                    if (selectedChannelId) {
+                      fetchRecentForChannel(selectedChannelId, lastCount);
+                    }
+                  },
+                  className:
+                    'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10.5px] font-bold text-slate-200 cursor-pointer shrink-0',
+                },
+                loading ? '...' : 'تحديث القنوات'
+              )
             ),
-            channels.length === 0
+            channelsError && channels.length === 0
+              ? R.createElement(
+                  'div',
+                  {
+                    className:
+                      'bg-rose-500/15 border border-rose-500/40 rounded-xl px-3 py-2.5 text-xs text-rose-200 flex items-center justify-between gap-2',
+                  },
+                  R.createElement('span', { className: 'leading-relaxed' }, channelsError),
+                  R.createElement(
+                    'button',
+                    {
+                      type: 'button',
+                      onClick: loadChannelsAndConfig,
+                      disabled: loading,
+                      className:
+                        'px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-[10.5px] font-black text-white shrink-0 cursor-pointer',
+                    },
+                    'إعادة المحاولة'
+                  )
+                )
+              : channels.length === 0
               ? R.createElement(
                   'div',
                   {
@@ -1130,18 +1535,34 @@
                   'button',
                   {
                     type: 'button',
+                    disabled: saving,
                     onClick: function () {
-                      setEnabled(function (v) {
-                        return !v;
-                      });
+                      var prevEnabled = enabled;
+                      var nextEnabled = !prevEnabled;
+                      setEnabled(nextEnabled);
+                      saveChannelRule(
+                        selectedChannelId,
+                        {
+                          enabled: nextEnabled,
+                          mode: mode === 'fixed' ? 'fixed' : 'range',
+                          minCount: parsedMin,
+                          maxCount: parsedMax,
+                          fixedCount: parsedFixed,
+                          delayMinutes: parsedDelay,
+                        },
+                        undefined,
+                        function () {
+                          setEnabled(prevEnabled);
+                        }
+                      );
                     },
                     className:
-                      'px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer border shrink-0 ' +
+                      'px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer border shrink-0 disabled:opacity-60 ' +
                       (enabled
                         ? 'bg-emerald-500 text-slate-950 border-emerald-400'
                         : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'),
                   },
-                  enabled ? 'مفعّل ✓' : 'تفعيل'
+                  saving ? '...' : enabled ? 'مفعّل ✓' : 'تفعيل'
                 )
               ),
 
@@ -1456,6 +1877,27 @@
                       { className: 'text-[11px] text-slate-400 py-2 text-center' },
                       'جاري جلب أحدث رسائل القناة...'
                     )
+                  : recentError
+                    ? R.createElement(
+                        'div',
+                        {
+                          className:
+                            'bg-rose-500/15 border border-rose-500/40 rounded-xl px-3 py-2 text-[11px] font-bold text-rose-200 flex items-center justify-between gap-2',
+                        },
+                        R.createElement('span', { className: 'leading-relaxed' }, recentError),
+                        R.createElement(
+                          'button',
+                          {
+                            type: 'button',
+                            onClick: function () {
+                              fetchRecentForChannel(selectedChannelId, lastCount);
+                            },
+                            className:
+                              'px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-[10.5px] font-black text-white shrink-0 cursor-pointer',
+                          },
+                          'إعادة المحاولة'
+                        )
+                      )
                   : recentMessages.length === 0
                     ? R.createElement(
                         'div',
@@ -1605,15 +2047,11 @@
                           delayMinutes: applyNow ? 0 : parsedDelay,
                         }),
                       })
-                        .then(function (r) {
-                          return r.json().then(function (j) {
-                            return { ok: r.ok, data: j };
-                          });
-                        })
+                        .then(parseJsonSafe)
                         .then(function (res) {
                           if (!res.ok || !res.data || !res.data.success) {
                             throw new Error(
-                              (res.data && res.data.error) || 'تعذر تطبيق المشاهدات'
+                              formatApiErrorAr(res, 'تعذر تطبيق المشاهدات')
                             );
                           }
                           var updated = Array.isArray(res.data.messages)
