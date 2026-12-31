@@ -55,9 +55,24 @@ export interface GeminiEngineStatus {
   lastErrorReason: string | null;
   lastSuccessAt: number | null;
   lastSwitchAt: number | null;
+  configuredKeyCount: number;
+  healthyKeyCount: number;
+  activeKeySlot: number;
+}
+
+interface KeyHealthEntry {
+  cooldownUntil: number;
+  consecutiveFailures: number;
+  lastErrorReason: string | null;
 }
 
 const DEFAULT_GEMINI_COOLDOWN_MS = 60 * 1000;
+const KEY_RATE_LIMIT_COOLDOWN_MS = 2 * 60 * 1000;
+const KEY_AUTH_ERROR_COOLDOWN_MS = 10 * 60 * 1000;
+const KEY_TRANSIENT_COOLDOWN_MS = 30 * 1000;
+const keyHealthMap = new Map<string, KeyHealthEntry>();
+let activeGeminiKeyIndex = 0;
+
 const geminiHealthState: GeminiEngineStatus = {
   mode: 'gemini',
   cooldownUntil: 0,
@@ -66,6 +81,9 @@ const geminiHealthState: GeminiEngineStatus = {
   lastErrorReason: null,
   lastSuccessAt: null,
   lastSwitchAt: null,
+  configuredKeyCount: 0,
+  healthyKeyCount: 0,
+  activeKeySlot: 0,
 };
 
 type GeminiGenerateFn = (params: any) => Promise<any>;
@@ -73,7 +91,18 @@ let geminiGenerateOverrideForTest: GeminiGenerateFn | null = null;
 let forcedInternalFallbackForTest = false;
 
 export function getGeminiEngineStatus(): GeminiEngineStatus {
-  return { ...geminiHealthState };
+  const keys = getConfiguredGeminiApiKeys();
+  const now = Date.now();
+  const healthyCount = keys.filter((k) => {
+    const entry = keyHealthMap.get(fingerprintKey(k));
+    return !entry || now >= entry.cooldownUntil;
+  }).length;
+  return {
+    ...geminiHealthState,
+    configuredKeyCount: keys.length,
+    healthyKeyCount: healthyCount,
+    activeKeySlot: keys.length > 0 ? (activeGeminiKeyIndex % keys.length) + 1 : 0,
+  };
 }
 
 export function setGeminiTestingHooksForTest(opts: {
@@ -100,6 +129,11 @@ export function resetGeminiEngineStateForTest(): void {
   geminiHealthState.lastErrorReason = null;
   geminiHealthState.lastSuccessAt = null;
   geminiHealthState.lastSwitchAt = null;
+  geminiHealthState.configuredKeyCount = 0;
+  geminiHealthState.healthyKeyCount = 0;
+  geminiHealthState.activeKeySlot = 0;
+  keyHealthMap.clear();
+  activeGeminiKeyIndex = 0;
   geminiGenerateOverrideForTest = null;
   forcedInternalFallbackForTest = false;
 }
@@ -365,11 +399,58 @@ class GeminiFallbackSignalError extends Error {
   }
 }
 
+function fingerprintKey(apiKey: string): string {
+  return crypto.createHash('sha256').update(apiKey).digest('hex').slice(0, 12);
+}
+
+/**
+ * Reads all configured Google/Gemini API keys strictly from server-side env vars:
+ * - GEMINI_API_KEY (primary)
+ * - GEMINI_API_KEYS (comma, semicolon, whitespace, or newline-separated list)
+ * - GEMINI_API_KEY_2 .. GEMINI_API_KEY_10 (numbered failover keys)
+ */
+function getConfiguredGeminiApiKeys(): string[] {
+  const collected: string[] = [];
+  const seen = new Set<string>();
+  const pushKey = (raw: string | undefined) => {
+    const cleaned = String(raw || '').trim().replace(/^["']|["']$/g, '');
+    if (!cleaned || cleaned === 'MY_GEMINI_API_KEY' || seen.has(cleaned)) return;
+    seen.add(cleaned);
+    collected.push(cleaned);
+  };
+
+  pushKey(process.env.GEMINI_API_KEY);
+  const listRaw = String(process.env.GEMINI_API_KEYS || '').trim();
+  if (listRaw) {
+    for (const part of listRaw.split(/[\s,;]+/)) {
+      pushKey(part);
+    }
+  }
+  for (let i = 1; i <= 10; i++) {
+    pushKey(process.env[`GEMINI_API_KEY_${i}`]);
+  }
+  return collected;
+}
+
+function getKeyCooldownMs(info: ReturnType<typeof classifyGeminiError>): number {
+  if (info.isAuthOrKey) return KEY_AUTH_ERROR_COOLDOWN_MS;
+  if (info.isRateLimit) return KEY_RATE_LIMIT_COOLDOWN_MS;
+  if (info.isTransient) return KEY_TRANSIENT_COOLDOWN_MS;
+  return Math.max(0, geminiHealthState.cooldownMs);
+}
+
 function isGeminiAvailableNow(): boolean {
   if (forcedInternalFallbackForTest) return false;
-  const hasKey = Boolean(geminiGenerateOverrideForTest || String(process.env.GEMINI_API_KEY || '').trim());
-  if (!hasKey) return false;
-  return Date.now() >= geminiHealthState.cooldownUntil;
+  if (geminiGenerateOverrideForTest) {
+    return Date.now() >= geminiHealthState.cooldownUntil;
+  }
+  const keys = getConfiguredGeminiApiKeys();
+  if (keys.length === 0) return false;
+  const now = Date.now();
+  return keys.some((k) => {
+    const entry = keyHealthMap.get(fingerprintKey(k));
+    return !entry || now >= entry.cooldownUntil;
+  });
 }
 
 function tripGeminiFallback(reason: string): void {
@@ -382,44 +463,106 @@ function tripGeminiFallback(reason: string): void {
   console.warn(`[Salim AI] Auto-switched to internal Yemeni engine (reason: ${reason}). Cooldown ${geminiHealthState.cooldownMs}ms.`);
 }
 
-function recordGeminiSuccess(): void {
+function recordGeminiSuccess(keySlot?: number): void {
   const wasFallback = geminiHealthState.mode === 'internal_fallback';
   geminiHealthState.mode = 'gemini';
   geminiHealthState.cooldownUntil = 0;
   geminiHealthState.consecutiveFailures = 0;
   geminiHealthState.lastErrorReason = null;
   geminiHealthState.lastSuccessAt = Date.now();
+  if (typeof keySlot === 'number' && keySlot > 0) {
+    geminiHealthState.activeKeySlot = keySlot;
+  }
   if (wasFallback) {
     console.info('[Salim AI] Gemini API quota/availability restored; auto-resumed Gemini engine.');
   }
 }
 
 async function invokeGeminiGenerate(params: any): Promise<any> {
-  if (!isGeminiAvailableNow()) {
+  if (forcedInternalFallbackForTest) {
     throw new GeminiFallbackSignalError(
       geminiHealthState.lastErrorReason || 'النظام يعمل حالياً بالمحرك الداخلي مؤقتاً.'
     );
   }
-  try {
-    const res = geminiGenerateOverrideForTest
-      ? await geminiGenerateOverrideForTest(params)
-      : await getGeminiClient().models.generateContent(params);
-    recordGeminiSuccess();
-    return res;
-  } catch (err) {
-    const info = classifyGeminiError(err);
-    tripGeminiFallback(info.messageAr);
-    throw new GeminiFallbackSignalError(info.messageAr);
-  }
-}
 
-function getGeminiClient(): GoogleGenAI {
-  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey) {
-    throw new GeminiConfigError(
+  if (geminiGenerateOverrideForTest) {
+    if (Date.now() < geminiHealthState.cooldownUntil) {
+      throw new GeminiFallbackSignalError(
+        geminiHealthState.lastErrorReason || 'النظام يعمل حالياً بالمحرك الداخلي مؤقتاً.'
+      );
+    }
+    try {
+      const res = await geminiGenerateOverrideForTest(params);
+      recordGeminiSuccess(1);
+      return res;
+    } catch (err) {
+      const info = classifyGeminiError(err);
+      tripGeminiFallback(info.messageAr);
+      throw new GeminiFallbackSignalError(info.messageAr);
+    }
+  }
+
+  const keys = getConfiguredGeminiApiKeys();
+  if (keys.length === 0) {
+    throw new GeminiFallbackSignalError(
       'مفتاح GEMINI_API_KEY غير مهيأ في Settings > Secrets. الأوامر الإدارية المباشرة تعمل بدون Gemini.'
     );
   }
+
+  const now = Date.now();
+  const orderedIndices: number[] = [];
+  const startIdx = activeGeminiKeyIndex % keys.length;
+  for (let offset = 0; offset < keys.length; offset++) {
+    const idx = (startIdx + offset) % keys.length;
+    const fp = fingerprintKey(keys[idx]);
+    const entry = keyHealthMap.get(fp);
+    if (!entry || now >= entry.cooldownUntil) {
+      orderedIndices.push(idx);
+    }
+  }
+
+  if (orderedIndices.length === 0) {
+    throw new GeminiFallbackSignalError(
+      geminiHealthState.lastErrorReason || 'جميع مفاتيح Gemini المهيأة في فترة انتظار مؤقتة.'
+    );
+  }
+
+  let lastReason = 'تعذر الاتصال بـ Gemini API.';
+  for (let attempt = 0; attempt < orderedIndices.length; attempt++) {
+    const idx = orderedIndices[attempt];
+    const apiKey = keys[idx];
+    const fp = fingerprintKey(apiKey);
+    try {
+      const client = createGeminiClient(apiKey);
+      const res = await client.models.generateContent(params);
+      activeGeminiKeyIndex = idx;
+      keyHealthMap.delete(fp);
+      recordGeminiSuccess(idx + 1);
+      return res;
+    } catch (err) {
+      const info = classifyGeminiError(err);
+      lastReason = info.messageAr;
+      const cooldownMs = getKeyCooldownMs(info);
+      const prev = keyHealthMap.get(fp);
+      keyHealthMap.set(fp, {
+        cooldownUntil: Date.now() + cooldownMs,
+        consecutiveFailures: (prev?.consecutiveFailures || 0) + 1,
+        lastErrorReason: info.messageAr,
+      });
+      if (attempt < orderedIndices.length - 1) {
+        const nextSlot = orderedIndices[attempt + 1] + 1;
+        console.warn(
+          `[Salim AI] Gemini key slot #${idx + 1} failed (${info.messageAr}); auto-switching to slot #${nextSlot}.`
+        );
+      }
+    }
+  }
+
+  tripGeminiFallback(lastReason);
+  throw new GeminiFallbackSignalError(lastReason);
+}
+
+function createGeminiClient(apiKey: string): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
@@ -428,6 +571,26 @@ function getGeminiClient(): GoogleGenAI {
       },
     },
   });
+}
+
+function getGeminiClient(): GoogleGenAI {
+  const keys = getConfiguredGeminiApiKeys();
+  if (keys.length === 0) {
+    throw new GeminiConfigError(
+      'مفتاح GEMINI_API_KEY غير مهيأ في Settings > Secrets. الأوامر الإدارية المباشرة تعمل بدون Gemini.'
+    );
+  }
+  const now = Date.now();
+  const startIdx = activeGeminiKeyIndex % keys.length;
+  for (let offset = 0; offset < keys.length; offset++) {
+    const idx = (startIdx + offset) % keys.length;
+    const entry = keyHealthMap.get(fingerprintKey(keys[idx]));
+    if (!entry || now >= entry.cooldownUntil) {
+      activeGeminiKeyIndex = idx;
+      return createGeminiClient(keys[idx]);
+    }
+  }
+  return createGeminiClient(keys[startIdx]);
 }
 
 function makeId(prefix: string): string {

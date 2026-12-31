@@ -351,7 +351,7 @@
     img.height = h;
     img.alt = '';
     img.loading = 'eager';
-    img.decoding = 'sync';
+    img.decoding = 'async';
     try { img.fetchPriority = 'high'; } catch (e) {}
     img.setAttribute('referrerpolicy', 'no-referrer');
     img.setAttribute('aria-hidden', 'true');
@@ -2009,7 +2009,7 @@
             upImg.src = uploadedUrl;
             upImg.alt = chName || 'صورة القناة';
             upImg.loading = 'eager';
-            upImg.decoding = 'sync';
+            upImg.decoding = 'async';
             upImg.setAttribute('fetchpriority', 'high');
             upImg.setAttribute(ENH_ATTR, '1');
             ring.appendChild(upImg);
@@ -2066,10 +2066,14 @@
       else if (filterKey === 'private') show = info.isPrivate;
       else if (filterKey === 'featured') show = info.isFeatured;
       if (show) {
-        cards[i].classList.remove('salim-ch-filter-hidden');
+        if (cards[i].classList.contains('salim-ch-filter-hidden')) {
+          cards[i].classList.remove('salim-ch-filter-hidden');
+        }
         visibleCount++;
       } else {
-        cards[i].classList.add('salim-ch-filter-hidden');
+        if (!cards[i].classList.contains('salim-ch-filter-hidden')) {
+          cards[i].classList.add('salim-ch-filter-hidden');
+        }
       }
     }
 
@@ -2296,7 +2300,7 @@
         }
         var img = new Image();
         try { img.fetchPriority = 'high'; } catch (_) {}
-        img.decoding = 'sync';
+        img.decoding = 'async';
         img.referrerPolicy = 'no-referrer';
         var finished = false;
         var finish = function () {
@@ -3069,6 +3073,31 @@
         renderCarouselContents();
       }
     });
+    // Passive scroll flag so CSS & electric arc engine pause decorative work while swiping
+    var scrollEndTimer = 0;
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (!window.__salimIsScrolling) {
+          window.__salimIsScrolling = true;
+          if (document.body && document.body.classList) {
+            document.body.classList.add('salim-ch-scrolling');
+          }
+        }
+        if (scrollEndTimer) window.clearTimeout(scrollEndTimer);
+        scrollEndTimer = window.setTimeout(function () {
+          scrollEndTimer = 0;
+          window.__salimIsScrolling = false;
+          if (document.body && document.body.classList) {
+            document.body.classList.remove('salim-ch-scrolling');
+          }
+          try {
+            window.dispatchEvent(new Event('salim_scroll_end'));
+          } catch (_) {}
+        }, 150);
+      },
+      { passive: true }
+    );
     initUnreadEngine();
     enhanceStage();
     renderInChatNewDivider();

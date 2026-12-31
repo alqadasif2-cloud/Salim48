@@ -406,7 +406,7 @@
     var pad = 10; // matches CSS .salim-ch-electric-slot { inset: -10px }
     var totalW = cw + pad * 2;
     var totalH = ch + pad * 2;
-    var maxDpr = perfTier === 'ultra' ? 2.0 : (perfTier === 'compat' ? 1.0 : 1.25);
+    var maxDpr = perfTier === 'ultra' ? 1.5 : (perfTier === 'compat' ? 1.0 : 1.15);
     var dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     if (slot.w !== totalW || slot.h !== totalH || slot.dpr !== dpr) {
@@ -824,9 +824,9 @@
 
   var TRANSFER_MIN_MS = 2200;
   var TRANSFER_MAX_MS = 4300;
-  var TARGET_FPS_ULTRA = 60;
-  var TARGET_FPS_BALANCED = 36;
-  var TARGET_FPS_COMPAT = 24;
+  var TARGET_FPS_ULTRA = 45;
+  var TARGET_FPS_BALANCED = 30;
+  var TARGET_FPS_COMPAT = 22;
 
   function nextRandomTransferDelay() {
     return TRANSFER_MIN_MS + Math.random() * (TRANSFER_MAX_MS - TRANSFER_MIN_MS);
@@ -884,6 +884,11 @@
       stopElectricLoop();
       return;
     }
+    if (window.__salimIsScrolling) {
+      // Yield GPU completely while the user is actively swiping/scrolling
+      lastFrameTs = 0;
+      return;
+    }
 
     if (slotFading.card && !visibleCards.has(slotFading.card)) {
       detachSlot(slotFading);
@@ -925,7 +930,7 @@
 
   function startElectricEngine() {
     if (window.__samiLiteMode) return;
-    if (!stagePresent || isDocHidden()) return;
+    if (!stagePresent || isDocHidden() || window.__salimIsScrolling) return;
 
     if (!rafLoopId && (visibleCards.size > 0 || slotPrimary.card || slotFading.card)) {
       lastFrameTs = 0;
@@ -1058,7 +1063,7 @@
         }
         stopElectricLoop();
       } else {
-        // Re-probe slightly after mount on slower CPUs (MT6737)
+        // Wait for the smooth Channels open transition (~240ms) before starting electric arcs
         if (postMountTimer) clearTimeout(postMountTimer);
         postMountTimer = setTimeout(function () {
           postMountTimer = 0;
@@ -1066,11 +1071,11 @@
             observeVisibleChannelCards();
             startElectricEngine();
           }
-        }, 80);
+        }, 250);
       }
     }
 
-    if (stagePresent) {
+    if (stagePresent && !postMountTimer) {
       observeVisibleChannelCards();
       startElectricEngine();
     }
@@ -1142,11 +1147,22 @@
     }
   });
 
+  window.addEventListener(
+    'salim_scroll_end',
+    function () {
+      if (stagePresent && !isDocHidden() && !window.__salimIsScrolling) {
+        if (!cardObserver) probeVisibleCardsByRect();
+        else startElectricEngine();
+      }
+    },
+    { passive: true }
+  );
+
   if (!cardObserver) {
     window.addEventListener(
       'scroll',
       function () {
-        if (stagePresent && !isDocHidden()) probeVisibleCardsByRect();
+        if (stagePresent && !isDocHidden() && !window.__salimIsScrolling) probeVisibleCardsByRect();
       },
       { passive: true }
     );

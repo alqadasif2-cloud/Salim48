@@ -1,0 +1,432 @@
+/* ==========================================================================
+   Salim Telegram-Style Chat Composer (Private Chat & Channel Chat)
+   - Spacious pill-shaped input bar inspired by Telegram, styled in Royal Obsidian & Gold
+   - Auto-expands smoothly upward as text wraps or Enter inserts newlines
+   - Keeps Gallery, Camera, and Document actions inside a clean floating popup menu
+   - Keeps the Owner/salim00 Trade Signal template button visible right inside the pill
+   - Single circular action button switches smoothly between Mic (empty) and Send (typing/attached)
+   ========================================================================== */
+
+form.sami-tg-form {
+  overflow: visible !important;
+}
+
+form.sami-tg-form .sami-tg-row {
+  position: relative !important;
+  display: -webkit-box !important;
+  display: -webkit-flex !important;
+  display: flex !important;
+  -webkit-box-align: end !important;
+  -webkit-align-items: flex-end !important;
+  align-items: flex-end !important;
+  width: calc(100% - 52px) !important;
+  max-width: calc(100% - 52px) !important;
+  min-height: 46px !important;
+  margin-left: 52px !important;
+  margin-right: 0 !important;
+  padding: 2px 12px 2px 5px !important;
+  gap: 2px !important;
+  border-radius: 24px !important;
+  background: linear-gradient(180deg, #161f33 0%, #0e1524 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 208, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.38) !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+form.sami-tg-form .sami-tg-row:focus-within {
+  border-color: rgba(251, 191, 36, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 208, 0.14),
+    0 0 0 2px rgba(251, 191, 36, 0.14),
+    0 8px 22px rgba(0, 0, 0, 0.46) !important;
+}
+
+/* Hide the 4 original bulky icon buttons while keeping them alive for React & trade-template injection */
+form.sami-tg-form .sami-tg-row > button[data-sami-tg-folded="1"] {
+  display: none !important;
+}
+
+/* Spacious, smooth auto-expanding textarea (RTL right/start side) */
+form.sami-tg-form .sami-tg-row > textarea {
+  -webkit-box-ordinal-group: 2 !important;
+  -webkit-order: 1 !important;
+  order: 1 !important;
+  -webkit-box-flex: 1 !important;
+  -webkit-flex: 1 1 auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  max-height: 160px !important;
+  height: 40px;
+  margin: 0 !important;
+  padding: 9px 4px 9px 4px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  color: #f8fafc !important;
+  font-family: 'Cairo', system-ui, sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.48 !important;
+  resize: none !important;
+  outline: none !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 191, 36, 0.35) transparent;
+  transition: height 110ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  box-sizing: border-box !important;
+}
+
+form.sami-tg-form .sami-tg-row > textarea::-webkit-scrollbar {
+  width: 4px;
+}
+
+form.sami-tg-form .sami-tg-row > textarea::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.32);
+  border-radius: 9999px;
+}
+
+form.sami-tg-form .sami-tg-row > textarea::placeholder {
+  color: rgba(180, 192, 212, 0.62) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Keep the Owner / salim00 Trade Signal template button sleek right inside the pill */
+form.sami-tg-form .sami-tg-row > .salim-trade-tpl-btn {
+  -webkit-box-ordinal-group: 3 !important;
+  -webkit-order: 2 !important;
+  order: 2 !important;
+  -webkit-flex: 0 0 36px !important;
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  margin: 0 0 2px 0 !important;
+  padding: 0 !important;
+  display: -webkit-inline-box !important;
+  display: -webkit-inline-flex !important;
+  display: inline-flex !important;
+  -webkit-box-align: center !important;
+  -webkit-align-items: center !important;
+  align-items: center !important;
+  -webkit-box-pack: center !important;
+  -webkit-justify-content: center !important;
+  justify-content: center !important;
+  border-radius: 9999px !important;
+  background: rgba(251, 191, 36, 0.14) !important;
+  border: 1px solid rgba(251, 191, 36, 0.38) !important;
+  color: #fde68a !important;
+  transition: transform 140ms ease, background-color 140ms ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+form.sami-tg-form .sami-tg-row > .salim-trade-tpl-btn:hover:not(:disabled) {
+  background: rgba(251, 191, 36, 0.24) !important;
+}
+
+form.sami-tg-form .sami-tg-row > .salim-trade-tpl-btn:active:not(:disabled) {
+  transform: scale(0.92) !important;
+}
+
+form.sami-tg-form .sami-tg-row > .salim-trade-tpl-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Paperclip attach button inside the pill */
+.sami-tg-attach-btn {
+  -webkit-box-ordinal-group: 4;
+  -webkit-order: 3;
+  order: 3;
+  -webkit-flex: 0 0 38px;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  margin: 0 0 1px 0;
+  padding: 0;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sami-tg-attach-btn:hover:not(:disabled) {
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.12);
+}
+
+.sami-tg-attach-btn:active:not(:disabled) {
+  transform: scale(0.90);
+}
+
+.sami-tg-attach-btn.is-open {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.18);
+  transform: rotate(-18deg);
+}
+
+.sami-tg-attach-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sami-tg-attach-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Circular outside action button slot (Send / Save / Mic) */
+form.sami-tg-form .sami-tg-row > button[type="submit"],
+.sami-tg-mic-btn {
+  position: absolute !important;
+  left: -52px !important;
+  bottom: 1px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  display: -webkit-inline-box !important;
+  display: -webkit-inline-flex !important;
+  display: inline-flex !important;
+  -webkit-box-align: center !important;
+  -webkit-align-items: center !important;
+  align-items: center !important;
+  -webkit-box-pack: center !important;
+  -webkit-justify-content: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.30), 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease, background 150ms ease !important;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 4 !important;
+}
+
+form.sami-tg-form .sami-tg-row > button[type="submit"] {
+  background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%) !important;
+  color: #0b101a !important;
+}
+
+form.sami-tg-form .sami-tg-row.is-edit-mode > button[type="submit"] {
+  background: linear-gradient(145deg, #34d399 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.36), 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+}
+
+.sami-tg-mic-btn {
+  background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%) !important;
+  color: #0b101a !important;
+}
+
+form.sami-tg-form .sami-tg-row > button[type="submit"]:active:not(:disabled),
+.sami-tg-mic-btn:active:not(:disabled) {
+  transform: scale(0.90) !important;
+}
+
+/* Hide word label inside submit button so it stays a clean Telegram circular icon */
+form.sami-tg-form .sami-tg-row > button[type="submit"] > span:not(.animate-spin) {
+  display: none !important;
+}
+
+form.sami-tg-form .sami-tg-row > button[type="submit"] svg,
+.sami-tg-mic-btn svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+/* Toggle smoothly between Mic (empty) and Send (has text / attachment / edit mode) */
+form.sami-tg-form .sami-tg-row.is-mic-mode > button[type="submit"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.68) !important;
+}
+
+form.sami-tg-form .sami-tg-row.is-send-mode > .sami-tg-mic-btn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.68) !important;
+}
+
+form.sami-tg-form .sami-tg-row > button[type="submit"]:disabled,
+.sami-tg-mic-btn:disabled {
+  opacity: 0.42 !important;
+  cursor: not-allowed !important;
+}
+
+/* Floating Telegram-style Attachment Popup Menu */
+@-webkit-keyframes samiTgMenuPop {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 10px, 0) scale(0.94);
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes samiTgMenuPop {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 10px, 0) scale(0.94);
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sami-tg-attach-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 60;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(20, 27, 45, 0.98) 0%, rgba(10, 14, 24, 0.99) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.65),
+    0 0 22px -6px rgba(251, 191, 36, 0.25);
+  direction: rtl;
+  -webkit-animation: samiTgMenuPop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: samiTgMenuPop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sami-tg-attach-item {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 5px;
+  min-width: 60px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sami-tg-attach-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sami-tg-attach-item:active {
+  transform: scale(0.92);
+}
+
+.sami-tg-attach-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  color: #0b101a;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
+}
+
+.sami-tg-attach-circle.is-gallery {
+  background: linear-gradient(145deg, #60a5fa 0%, #2563eb 100%);
+  color: #ffffff;
+}
+
+.sami-tg-attach-circle.is-camera {
+  background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
+  color: #0b101a;
+}
+
+.sami-tg-attach-circle.is-file {
+  background: linear-gradient(145deg, #a78bfa 0%, #7c3aed 100%);
+  color: #ffffff;
+}
+
+.sami-tg-attach-circle svg {
+  width: 21px;
+  height: 21px;
+}
+
+@media (max-width: 360px) {
+  form.sami-tg-form .sami-tg-row {
+    width: calc(100% - 48px) !important;
+    max-width: calc(100% - 48px) !important;
+    margin-left: 48px !important;
+    padding: 2px 10px 2px 4px !important;
+  }
+  form.sami-tg-form .sami-tg-row > button[type="submit"],
+  .sami-tg-mic-btn {
+    left: -48px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+  }
+  form.sami-tg-form .sami-tg-row > textarea {
+    font-size: 14px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  form.sami-tg-form .sami-tg-row > textarea,
+  .sami-tg-attach-menu {
+    -webkit-transition: none !important;
+    transition: none !important;
+    -webkit-animation: none !important;
+    animation: none !important;
+  }
+}

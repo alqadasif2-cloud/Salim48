@@ -57,26 +57,34 @@ body.salim-on-channels main > div.flex-1 {
   }
 }
 
-/* Active Channel / Private Chat room: top header + messages + composer + fixed dock all fit cleanly */
+/* Active Channel / Private Chat room: hide bottom control dock completely and fill full screen like Telegram */
+body.salim-in-chat .salim-nav-dock-wrap,
+body.salim-in-chat nav.salim-nav-dock {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 body.salim-in-chat main > div.flex-1 {
   overflow: visible !important;
-  padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 [data-salim-chat-room="1"] {
-  height: calc(100vh - 102px) !important;
-  height: calc(100dvh - 102px - env(safe-area-inset-bottom, 0px)) !important;
-  max-height: calc(100dvh - 102px - env(safe-area-inset-bottom, 0px)) !important;
+  height: calc(100vh - 16px) !important;
+  height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)) !important;
 }
 
 @media (min-width: 640px) {
   body.salim-in-chat main > div.flex-1 {
-    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   }
   [data-salim-chat-room="1"] {
-    height: calc(100vh - 116px) !important;
-    height: calc(100dvh - 116px - env(safe-area-inset-bottom, 0px)) !important;
-    max-height: calc(100dvh - 116px - env(safe-area-inset-bottom, 0px)) !important;
+    height: calc(100vh - 24px) !important;
+    height: calc(100dvh - 24px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 

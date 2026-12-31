@@ -13,8 +13,8 @@
       "verifiedChannels": {},
       "isRestrictedAdmin": false,
       "isMessagingBlocked": false,
-      "createdAt": 1798455545336,
-      "updatedAt": 1798455545336
+      "createdAt": 1798680246062,
+      "updatedAt": 1798680246062
     },
     "76": {
       "id": 76,
@@ -94,10 +94,8 @@
       "createdAt": 1735689600000
     },
     "channel_1794796754197_tt9n7": {
-      "name": "القناة العامة",
-      "visibility": "visible",
       "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794801722026_1z3mbf.jpg?alt=media&mediaId=channel_images_1_1794801722026_1z3mbf",
-      "id": "channel_1794796754197_tt9n7",
+      "createdAt": 1794796754197,
       "allowedMemberIds": [
         1,
         76,
@@ -122,12 +120,43 @@
         95,
         96,
         97,
-        98
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130
       ],
-      "isPrivate": false,
-      "storagePath": "channel_images/channel_images_1_1794801722026_1z3mbf.jpg",
       "password": "",
       "displayMemberCount": 67000,
+      "createdBy": 1,
       "memberIds": [
         1,
         76,
@@ -153,85 +182,125 @@
         96,
         97,
         98,
-        116,
-        119,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
         110,
-        120
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130
       ],
+      "id": "channel_1794796754197_tt9n7",
       "isOpenPublic": true,
-      "updatedAt": 1798437647701,
-      "createdAt": 1794796754197,
-      "createdBy": 1
+      "visibility": "visible",
+      "updatedAt": 1798609110173,
+      "isPrivate": false,
+      "name": "القناة العامة",
+      "storagePath": "channel_images/channel_images_1_1794801722026_1z3mbf.jpg"
     },
     "channel_1794797942191_wzclo": {
-      "updatedAt": 1795665974494,
+      "createdBy": 1,
       "memberIds": [
         1,
         77,
         78
       ],
-      "allowedMemberIds": [
-        1,
-        77,
-        78
-      ],
-      "displayMemberCount": 12,
-      "createdBy": 1,
+      "password": "77524",
       "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794801602448_qbxnq9.jpg?alt=media&mediaId=channel_images_1_1794801602448_qbxnq9",
+      "isOpenPublic": false,
+      "displayMemberCount": 12,
       "createdAt": 1794797942191,
-      "name": "Salim VIP الأسبوعية",
       "id": "channel_1794797942191_wzclo",
       "storagePath": "channel_images/channel_images_1_1794801602448_qbxnq9.jpg",
+      "updatedAt": 1795665974494,
       "visibility": "visible",
-      "isOpenPublic": false,
-      "password": "77524"
+      "name": "Salim VIP الأسبوعية",
+      "allowedMemberIds": [
+        1,
+        77,
+        78
+      ]
     },
     "channel_1794801890515_2k4f1": {
+      "name": "Salim Scalping ⚡",
+      "displayMemberCount": 1300,
+      "updatedAt": 1795645514381,
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794801891065_w82oe8.jpg?alt=media&mediaId=channel_images_1_1794801891065_w82oe8",
+      "storagePath": "channel_images/channel_images_1_1794801891065_w82oe8.jpg",
+      "password": "775563",
+      "isOpenPublic": false,
       "allowedMemberIds": [
         1,
         78,
         77
       ],
-      "id": "channel_1794801890515_2k4f1",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794801891065_w82oe8.jpg?alt=media&mediaId=channel_images_1_1794801891065_w82oe8",
-      "isOpenPublic": false,
-      "visibility": "visible",
-      "displayMemberCount": 1300,
+      "createdAt": 1794801890515,
       "memberIds": [
         1,
         78,
         77
       ],
-      "storagePath": "channel_images/channel_images_1_1794801891065_w82oe8.jpg",
-      "updatedAt": 1795645514381,
+      "visibility": "visible",
       "createdBy": 1,
-      "createdAt": 1794801890515,
-      "password": "775563",
-      "name": "Salim Scalping ⚡"
+      "id": "channel_1794801890515_2k4f1"
     },
     "channel_1794802311316_uz1mr": {
-      "visibility": "visible",
-      "allowedMemberIds": [
-        1
-      ],
-      "displayMemberCount": 40,
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794802337048_iqgkji.jpg?alt=media&mediaId=channel_images_1_1794802337048_iqgkji",
-      "name": "الرحلة الى 3000$",
       "memberIds": [
-        1
+        1,
+        119,
+        120
       ],
-      "updatedAt": 1796625280478,
-      "password": "4501",
+      "name": "الرحلة الى 3000$",
       "createdBy": 1,
-      "isOpenPublic": false,
+      "visibility": "visible",
       "createdAt": 1794802311316,
       "storagePath": "channel_images/channel_images_1_1794802337048_iqgkji.jpg",
-      "id": "channel_1794802311316_uz1mr"
+      "updatedAt": 1798685374764,
+      "isOpenPublic": false,
+      "id": "channel_1794802311316_uz1mr",
+      "displayMemberCount": 40,
+      "password": "4501",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1794802337048_iqgkji.jpg?alt=media&mediaId=channel_images_1_1794802337048_iqgkji",
+      "allowedMemberIds": [
+        1,
+        119,
+        120
+      ]
     },
     "channel_1794981651687_gyym1": {
-      "createdBy": 1,
-      "createdAt": 1794981651687,
+      "updatedAt": 1795307601537,
+      "id": "channel_1794981651687_gyym1",
+      "visibility": "hidden",
+      "displayMemberCount": null,
+      "imageUrl": null,
+      "password": "77666",
       "storagePath": null,
+      "isOpenPublic": false,
       "memberIds": [
         1,
         76,
@@ -239,10 +308,7 @@
         77,
         80
       ],
-      "isOpenPublic": false,
-      "updatedAt": 1795307601537,
-      "displayMemberCount": null,
-      "password": "77666",
+      "createdBy": 1,
       "allowedMemberIds": [
         1,
         76,
@@ -250,52 +316,50 @@
         77,
         80
       ],
-      "imageUrl": null,
-      "name": "الاداره",
-      "visibility": "hidden",
-      "id": "channel_1794981651687_gyym1"
+      "createdAt": 1794981651687,
+      "name": "الاداره"
     },
     "channel_1795322422834_dpn0p": {
-      "createdAt": 1795322422834,
-      "storagePath": "channel_images/channel_images_1_1795322423535_imjtpl.jpg",
-      "id": "channel_1795322422834_dpn0p",
-      "createdBy": 1,
       "password": "775775",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1795322423535_imjtpl.jpg?alt=media&mediaId=channel_images_1_1795322423535_imjtpl",
+      "name": "Physical Gold —  شراء وبيع الذهب",
+      "id": "channel_1795322422834_dpn0p",
+      "storagePath": "channel_images/channel_images_1_1795322423535_imjtpl.jpg",
+      "updatedAt": 1795645542551,
+      "createdAt": 1795322422834,
+      "visibility": "visible",
+      "isOpenPublic": false,
+      "displayMemberCount": 1500,
+      "createdBy": 1,
       "memberIds": [
         1,
         78
       ],
-      "updatedAt": 1795645542551,
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/channel_images%2Fchannel_images_1_1795322423535_imjtpl.jpg?alt=media&mediaId=channel_images_1_1795322423535_imjtpl",
-      "isOpenPublic": false,
-      "name": "Physical Gold —  شراء وبيع الذهب",
-      "displayMemberCount": 1500,
       "allowedMemberIds": [
         1,
         78
-      ],
-      "visibility": "visible"
+      ]
     },
     "channel_1798416539216_ywd4c": {
-      "isOpenPublic": false,
-      "name": "VIP1",
-      "storagePath": null,
-      "displayMemberCount": 43,
-      "visibility": "hidden",
-      "imageUrl": null,
       "updatedAt": 1798421150066,
+      "visibility": "hidden",
+      "id": "channel_1798416539216_ywd4c",
+      "storagePath": null,
       "memberIds": [
         1,
         78
       ],
-      "createdAt": 1798416539216,
       "createdBy": 1,
+      "createdAt": 1798416539216,
       "password": "809090",
+      "name": "VIP1",
       "allowedMemberIds": [
         1,
         78
       ],
-      "id": "channel_1798416539216_ywd4c"
+      "imageUrl": null,
+      "displayMemberCount": 43,
+      "isOpenPublic": false
     },
     "channel_1798437810294_4i1ks": {
       "imageUrl": null,
@@ -360,6 +424,23 @@
           "u_1"
         ],
         "viewCount": 1
+      },
+      {
+        "senderAvatarUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0204359963.firebasestorage.app/o/avatars%2Favatars_120_1798437632105_ebjibz.jpg?alt=media&mediaId=avatars_120_1798437632105_ebjibz",
+        "storagePath": "chat_images/chat_images_120_1798685680194_d8sxod.jpg",
+        "senderRole": "moderator",
+        "text": "صفقه من القناة الخاصه زيرو انعكاس حققت الهدف الاول والثاني والثالث 🔥🔥🔥🔥🔥🔥",
+        "channelId": "channel_1794796754197_tt9n7",
+        "id": "msg_1798685679279_120_6381bc",
+        "senderId": 120,
+        "imageUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0204359963.firebasestorage.app/o/chat_images%2Fchat_images_120_1798685680194_d8sxod.jpg?alt=media&mediaId=chat_images_120_1798685680194_d8sxod",
+        "senderName": "Areej",
+        "timestamp": 1798685679279,
+        "viewedBy": [
+          "u_120",
+          "u_1"
+        ],
+        "viewCount": 2
       }
     ],
     "ch_test_stagger_1795302778035": [
@@ -714,9 +795,18 @@
         "fixedCount": 50,
         "delayMinutes": 1,
         "updatedAt": 1798439374104
+      },
+      "channel_1798416539216_ywd4c": {
+        "enabled": true,
+        "mode": "range",
+        "minCount": 20,
+        "maxCount": 60,
+        "fixedCount": 50,
+        "delayMinutes": 3,
+        "updatedAt": 1798685931206
       }
     },
-    "updatedAt": 1798439374104
+    "updatedAt": 1798685931206
   },
   "channelBanners": [
     {
@@ -796,6 +886,11 @@
         "lastReadTimestamp": 1797373077182,
         "lastReadMessageId": "msg_1797373077182_1_tko8x7",
         "updatedAt": 1797975951414
+      },
+      "channel_1794796754197_tt9n7": {
+        "lastReadTimestamp": 1798685679279,
+        "lastReadMessageId": "msg_1798685679279_120_6381bc",
+        "updatedAt": 1798685879020
       }
     }
   }

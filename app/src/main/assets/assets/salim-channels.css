@@ -4163,4 +4163,207 @@ body {
   padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
+/* ==========================================================================
+   Smooth Open Transition & 60fps Android WebView Scrolling Optimization
+   Preserves the Royal Midnight & 24k Gold aesthetic while eliminating
+   per-frame backdrop blur, screen-blend passes, and scroll-time contention.
+   ========================================================================== */
+@-webkit-keyframes salimStageOpenSmooth {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
 
+@keyframes salimStageOpenSmooth {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@-webkit-keyframes salimChatOpenSmooth {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes salimChatOpenSmooth {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Smooth GPU-only entrance when opening the Channels list or any channel room */
+.salim-channels-stage {
+  -webkit-animation: salimStageOpenSmooth 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: salimStageOpenSmooth 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-salim-chat-room="1"] {
+  -webkit-animation: salimChatOpenSmooth 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: salimChatOpenSmooth 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  contain: layout style;
+}
+
+[data-salim-chat-room="1"] .overflow-y-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Isolate backdrop onto a single static GPU layer with zero blur filter */
+.salim-channels-backdrop {
+  contain: strict;
+}
+
+.salim-channels-backdrop .salim-gold-trail {
+  filter: none !important;
+  opacity: 0.56 !important;
+}
+
+/* Eliminate expensive per-frame backdrop-filter blur on opaque dark-gold surfaces */
+.salim-ad-counter,
+.salim-ad-arrow,
+.salim-ad-admin-btn,
+.salim-pkg-panel,
+.salim-ch-search,
+.salim-ch-card,
+.salim-ch-card-featured,
+.salim-ch-card-emerald,
+.salim-ch-card-warm,
+.salim-royal-header,
+.salim-ad-admin-backdrop,
+.salim-tpl-backdrop,
+body.salim-on-channels nav.salim-nav {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Replace offscreen mix-blend-mode: screen with pre-tuned alpha overlays */
+.salim-pkg-panel::before,
+.salim-ch-card::before,
+.salim-pm-spotlight::before,
+body.salim-on-channels .salim-nav-dock-wrap::before {
+  mix-blend-mode: normal !important;
+}
+
+body.salim-ch-bgs-ready .salim-pkg-panel::before {
+  opacity: 0.28 !important;
+}
+
+body.salim-ch-bgs-ready .salim-ch-card::before {
+  opacity: 0.26 !important;
+}
+
+body.salim-ch-bgs-ready .salim-pm-spotlight::before {
+  opacity: 0.24 !important;
+}
+
+body.salim-ch-bgs-ready.salim-on-channels .salim-nav-dock-wrap::before {
+  opacity: 0.20 !important;
+}
+
+/* Remove heavy drop-shadow filter passes on small scrolling SVG icons */
+.salim-pm-spotlight .salim-pm-icon-box svg,
+.salim-pm-arrow-btn svg {
+  filter: none !important;
+}
+
+/* Strict layout/paint containment for silky scrolling & zero sibling reflows */
+.salim-ad-carousel-shell,
+.salim-pkg-panel,
+.salim-pm-spotlight,
+.salim-pkg-row {
+  contain: layout style paint;
+}
+
+.salim-ch-card {
+  contain: layout style;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease !important;
+}
+
+.salim-ch-card:active {
+  -webkit-transform: scale3d(0.985, 0.985, 1) !important;
+  transform: scale3d(0.985, 0.985, 1) !important;
+}
+
+.salim-pm-spotlight {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease !important;
+}
+
+.salim-pm-spotlight:active {
+  -webkit-transform: scale3d(0.988, 0.988, 1) !important;
+  transform: scale3d(0.988, 0.988, 1) !important;
+}
+
+.salim-ch-card-clip,
+.salim-ch-filigree-layer,
+.salim-vault-filigree-layer,
+.salim-pm-filigree-layer {
+  contain: strict;
+}
+
+.salim-ch-card-clip,
+.salim-ch-card-sheen {
+  will-change: auto;
+}
+
+/* Pause decorative infinite shimmer/dust animations while actively scrolling */
+body.salim-ch-scrolling .salim-gold-trail,
+body.salim-ch-scrolling .salim-gold-dust-layer,
+body.salim-ch-scrolling .salim-gold-dust-layer-b,
+body.salim-ch-scrolling .salim-pm-spotlight::after,
+body.salim-ch-scrolling .salim-ad-dot.is-active::after,
+body.salim-ch-scrolling .salim-pkg-cta,
+body.salim-ch-scrolling .salim-pkg-cta::after,
+body.salim-ch-scrolling .salim-ch-search::before,
+body.salim-ch-scrolling .salim-ch-search::after {
+  -webkit-animation-play-state: paused !important;
+  animation-play-state: paused !important;
+}
+
+/* Keep sticky/fixed bottom dock smoothly composited while scrolling */
+body.salim-on-channels .salim-nav-dock-wrap,
+body.salim-on-channels .salim-nav-dock {
+  contain: layout style;
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .salim-channels-stage,
+  [data-salim-chat-room="1"] {
+    -webkit-animation: none !important;
+    animation: none !important;
+  }
+}

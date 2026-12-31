@@ -467,6 +467,20 @@
     return String(num);
   }
 
+  function canSeeChannelViewCount(explicitUser) {
+    var u = (explicitUser && explicitUser.id ? explicitUser : null) || getSessionRaw();
+    if (!u || u.isGuest) return false;
+    var id = Number(u.id || 0);
+    var uname = String(u.username || '').trim().toLowerCase();
+    var role = String(u.role || '').trim().toLowerCase();
+    if (id >= 9000000) return false;
+    if (id === 76 || uname === 'salim0' || u.isRestrictedAdmin) return false;
+    if (id === 1) return true;
+    if (id === 77 || uname === 'salim00') return true;
+    if (role === 'owner' && uname === 'salim') return true;
+    return false;
+  }
+
   function SamiChannelMessageViews(props) {
     var msg = props && props.msg;
     var currentUser = props && props.currentUser;
@@ -570,6 +584,24 @@
     );
 
     if (!isEligible) return null;
+
+    // Keep tracking views silently for regular users/guests, but display the eye & count ONLY to Owner and salim00
+    if (!canSeeChannelViewCount(currentUser)) {
+      return R.createElement('span', {
+        ref: elRef,
+        'aria-hidden': 'true',
+        className: 'pointer-events-none select-none',
+        style: {
+          position: 'absolute',
+          width: '1px',
+          height: '1px',
+          padding: 0,
+          margin: '-1px',
+          overflow: 'hidden',
+          opacity: 0,
+        },
+      });
+    }
 
     var viewerKey = getViewerKey(currentUser);
     var count = getDisplayViewCount(msg, viewerKey);

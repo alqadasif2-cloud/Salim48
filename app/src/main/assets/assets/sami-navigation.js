@@ -233,13 +233,18 @@
       }
     }
 
+    // Fallback detection for any open channel or private chat room
+    if (!inChat && (document.querySelector('[data-salim-chat-ch]') || findChannelBackButton() || findActiveChatBackButton())) {
+      inChat = true;
+    }
+
     // 3. Body state classes for precise CSS scoping
     var tab = getActiveTabKey();
     var isLogin = !document.querySelector('.salim-nav-dock-wrap, nav.salim-nav-dock');
     var isDashboard = !isLogin && tab === 'dashboard' && !inChat && Boolean(document.querySelector('.salim-hp-shell'));
 
     document.body.classList.toggle('salim-on-dashboard', isDashboard);
-    document.body.classList.toggle('salim-in-chat', inChat);
+    document.body.classList.toggle('salim-in-chat', !isLogin && inChat);
     document.body.classList.toggle('salim-on-admin', !isLogin && tab === 'admin');
   }
 
@@ -329,6 +334,13 @@
   }
 
   function performBackStep() {
+    // 0. Dismiss open Telegram composer attachment popup first
+    if (typeof window.__samiCloseComposerAttachMenu === 'function') {
+      try {
+        if (window.__samiCloseComposerAttachMenu()) return true;
+      } catch (_) {}
+    }
+
     // 1. Dismiss topmost modal (unless mandatory update dialog)
     var modalInfo = findTopModalAndCloseButton();
     if (modalInfo) {
@@ -442,7 +454,33 @@
   function boot() {
     syncNavigationState();
     try {
-      var observer = new MutationObserver(scheduleSync);
+      var isNoiseMutation = function (mut) {
+        var t = mut && mut.target;
+        if (!t || t.nodeType !== 1 || !t.closest) return false;
+        return Boolean(
+          t.closest('.salim-ad-carousel-shell') ||
+          t.closest('.salim-ch-electric-slot') ||
+          t.closest('.salim-electric-canvas') ||
+          t.closest('.salim-ch-filigree-layer') ||
+          t.closest('.salim-vault-filigree-layer') ||
+          t.closest('.salim-pm-filigree-layer') ||
+          t.closest('.salim-ch-unread-badge') ||
+          t.closest('.salim-nav-traveler')
+        );
+      };
+      var observer = new MutationObserver(function (muts) {
+        if (muts && muts.length) {
+          var relevant = false;
+          for (var i = 0; i < muts.length; i++) {
+            if (!isNoiseMutation(muts[i])) {
+              relevant = true;
+              break;
+            }
+          }
+          if (!relevant) return;
+        }
+        scheduleSync();
+      });
       observer.observe(document.body, { childList: true, subtree: true });
     } catch (_) {}
     document.addEventListener(
