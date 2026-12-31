@@ -133,6 +133,11 @@
       return;
     }
     closeAttachMenu();
+    if (typeof window.__samiCloseStickerPicker === 'function') {
+      try {
+        window.__samiCloseStickerPicker();
+      } catch (_) {}
+    }
 
     var refs = classifyRowButtons(row);
     var items = [];
@@ -457,7 +462,10 @@
             if (
               t.closest('.salim-nav-dock-wrap') ||
               t.closest('.salim-ad-carousel-shell') ||
-              t.closest('.sami-tg-attach-menu')
+              t.closest('.sami-tg-attach-menu') ||
+              t.closest('.sami-stk-picker') ||
+              t.closest('.sami-stk-msg-wrap') ||
+              t.closest('.sami-stk-reply-preview')
             ) {
               continue;
             }

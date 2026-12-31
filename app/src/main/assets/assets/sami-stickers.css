@@ -1,0 +1,496 @@
+/* ==========================================================================
+   Salim Telegram-Style Stickers (Picker Drawer & Borderless Message Display)
+   - Clean smiley toggle button inside the composer pill (RTL start side)
+   - Floating dark-obsidian & gold sticker picker above the composer
+   - Transparent, borderless Telegram-style sticker rendering in chats
+   - Smooth pop-in and tap-to-wiggle animations (GPU transform/opacity only)
+   ========================================================================== */
+
+/* 1. Smiley Sticker Toggle Button inside the Telegram composer pill */
+.sami-stk-toggle-btn {
+  -webkit-box-ordinal-group: 1 !important;
+  -webkit-order: 0 !important;
+  order: 0 !important;
+  -webkit-flex: 0 0 38px !important;
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  margin: 0 0 1px 0 !important;
+  padding: 0 !important;
+  display: -webkit-inline-box !important;
+  display: -webkit-inline-flex !important;
+  display: inline-flex !important;
+  -webkit-box-align: center !important;
+  -webkit-align-items: center !important;
+  align-items: center !important;
+  -webkit-box-pack: center !important;
+  -webkit-justify-content: center !important;
+  justify-content: center !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  cursor: pointer !important;
+  transition: color 150ms ease, background-color 150ms ease, transform 150ms ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sami-stk-toggle-btn:hover:not(:disabled) {
+  color: #fde68a !important;
+  background: rgba(251, 191, 36, 0.12) !important;
+}
+
+.sami-stk-toggle-btn:active:not(:disabled) {
+  transform: scale(0.90) !important;
+}
+
+.sami-stk-toggle-btn.is-open {
+  color: #fbbf24 !important;
+  background: rgba(251, 191, 36, 0.18) !important;
+}
+
+.sami-stk-toggle-btn:disabled {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+}
+
+.sami-stk-toggle-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Briefly mask raw token text while a sticker is being submitted through the form */
+form.sami-tg-form.is-sending-stk .sami-tg-row > textarea {
+  color: transparent !important;
+  caret-color: transparent !important;
+}
+
+/* 2. Floating Sticker Picker Drawer */
+@-webkit-keyframes samiStkDrawerIn {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 14px, 0) scale(0.96);
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes samiStkDrawerIn {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 14px, 0) scale(0.96);
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sami-stk-picker {
+  position: absolute;
+  left: -52px;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 65;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  max-height: min(332px, 52vh);
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgba(20, 27, 45, 0.99) 0%, rgba(9, 13, 22, 0.99) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.72),
+    0 0 28px -8px rgba(251, 191, 36, 0.28);
+  direction: rtl;
+  overflow: hidden;
+  -webkit-animation: samiStkDrawerIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: samiStkDrawerIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sami-stk-header {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.16);
+  background: rgba(255, 255, 255, 0.02);
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+}
+
+.sami-stk-tabs {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.sami-stk-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sami-stk-tab {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sami-stk-tab:active {
+  transform: scale(0.94);
+}
+
+.sami-stk-tab.is-active {
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.24) 0%, rgba(217, 119, 6, 0.2) 100%);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+.sami-stk-close {
+  -webkit-flex: 0 0 30px;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sami-stk-close:active {
+  transform: scale(0.9);
+}
+
+.sami-stk-grid-scroll {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 10px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 191, 36, 0.28) transparent;
+}
+
+.sami-stk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 520px) {
+  .sami-stk-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.sami-stk-cell {
+  position: relative;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px 5px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), background-color 130ms ease, border-color 130ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sami-stk-cell:hover {
+  background: rgba(251, 191, 36, 0.09);
+  border-color: rgba(251, 191, 36, 0.28);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.sami-stk-cell:active {
+  transform: scale(0.88);
+}
+
+.sami-stk-cell svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+  pointer-events: none;
+}
+
+.sami-stk-cell-label {
+  max-width: 100%;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.8);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.sami-stk-empty {
+  padding: 36px 16px;
+  text-align: center;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* 3. Telegram-Style Floating Borderless Sticker Message */
+.sami-stk-raw-hidden {
+  display: none !important;
+}
+
+.sami-stk-bubble {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 2px !important;
+}
+
+/* Keep the sender header readable as a sleek compact pill above floating stickers */
+.sami-stk-bubble > div:first-of-type {
+  background: rgba(11, 16, 28, 0.78);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  border-radius: 9999px;
+  padding: 3px 9px;
+  margin-bottom: 6px !important;
+  width: -webkit-fit-content;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Keep footer (reactions & Owner/salim00 view count) compact & floating like Telegram */
+.sami-stk-bubble > .empty\:hidden {
+  background: rgba(11, 16, 28, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+  padding: 3px 9px;
+  margin-top: 4px !important;
+  width: -webkit-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.sami-stk-bubble > .empty\:hidden:empty {
+  display: none !important;
+}
+
+/* Keep reply quote card sleek above floating stickers */
+.sami-stk-bubble > div.border-r-4 {
+  background: rgba(11, 16, 28, 0.86) !important;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  border-right: 4px solid rgba(251, 191, 36, 0.9) !important;
+  max-width: 240px;
+}
+
+@-webkit-keyframes samiStkPopIn {
+  0% {
+    opacity: 0;
+    -webkit-transform: scale(0.72);
+    transform: scale(0.72);
+  }
+  70% {
+    opacity: 1;
+    -webkit-transform: scale(1.04);
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes samiStkPopIn {
+  0% {
+    opacity: 0;
+    -webkit-transform: scale(0.72);
+    transform: scale(0.72);
+  }
+  70% {
+    opacity: 1;
+    -webkit-transform: scale(1.04);
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+}
+
+@-webkit-keyframes samiStkWiggle {
+  0% { -webkit-transform: scale(1) rotate(0deg); transform: scale(1) rotate(0deg); }
+  20% { -webkit-transform: scale(1.08) rotate(-7deg); transform: scale(1.08) rotate(-7deg); }
+  45% { -webkit-transform: scale(1.1) rotate(6deg); transform: scale(1.1) rotate(6deg); }
+  70% { -webkit-transform: scale(1.05) rotate(-4deg); transform: scale(1.05) rotate(-4deg); }
+  100% { -webkit-transform: scale(1) rotate(0deg); transform: scale(1) rotate(0deg); }
+}
+
+@keyframes samiStkWiggle {
+  0% { -webkit-transform: scale(1) rotate(0deg); transform: scale(1) rotate(0deg); }
+  20% { -webkit-transform: scale(1.08) rotate(-7deg); transform: scale(1.08) rotate(-7deg); }
+  45% { -webkit-transform: scale(1.1) rotate(6deg); transform: scale(1.1) rotate(6deg); }
+  70% { -webkit-transform: scale(1.05) rotate(-4deg); transform: scale(1.05) rotate(-4deg); }
+  100% { -webkit-transform: scale(1) rotate(0deg); transform: scale(1) rotate(0deg); }
+}
+
+.sami-stk-msg-wrap {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  width: 146px;
+  height: 146px;
+  margin: 2px 0;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-animation: samiStkPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: samiStkPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sami-stk-msg-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sami-stk-msg-wrap.is-wiggling {
+  -webkit-animation: samiStkWiggle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: samiStkWiggle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 640px) {
+  .sami-stk-msg-wrap {
+    width: 164px;
+    height: 164px;
+  }
+}
+
+/* Compact inline sticker preview inside Reply quote blocks */
+.sami-stk-reply-preview {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+  line-height: 1.25;
+}
+
+.sami-stk-reply-preview svg {
+  width: 22px;
+  height: 22px;
+  -webkit-flex: 0 0 22px;
+  flex: 0 0 22px;
+  display: block;
+}
+
+@media (max-width: 360px) {
+  .sami-stk-picker {
+    left: -48px;
+  }
+  .sami-stk-cell svg {
+    width: 56px;
+    height: 56px;
+  }
+  .sami-stk-msg-wrap {
+    width: 132px;
+    height: 132px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sami-stk-picker,
+  .sami-stk-msg-wrap,
+  .sami-stk-msg-wrap.is-wiggling {
+    -webkit-animation: none !important;
+    animation: none !important;
+  }
+}

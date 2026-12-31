@@ -334,7 +334,12 @@
   }
 
   function performBackStep() {
-    // 0. Dismiss open Telegram composer attachment popup first
+    // 0. Dismiss open Telegram composer popups (attachment menu / sticker picker) first
+    if (typeof window.__samiCloseStickerPicker === 'function') {
+      try {
+        if (window.__samiCloseStickerPicker()) return true;
+      } catch (_) {}
+    }
     if (typeof window.__samiCloseComposerAttachMenu === 'function') {
       try {
         if (window.__samiCloseComposerAttachMenu()) return true;
