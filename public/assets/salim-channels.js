@@ -882,7 +882,15 @@
       }
       var orphans = document.querySelectorAll('.salim-pkg-crown-emblem, .salim-pkg-medal-emblem, .salim-vault-filigree-layer');
       for (var o = 0; o < orphans.length; o++) {
-        if (orphans[o].parentNode) orphans[o].parentNode.removeChild(orphans[o]);
+        var orphanEl = orphans[o];
+        if (orphanEl.closest && orphanEl.closest('.salim-pkg-panel')) continue;
+        var parentHead = orphanEl.parentElement;
+        if (parentHead) {
+          parentHead.removeAttribute(ENH_DONE);
+          var outerHead = parentHead.closest ? parentHead.closest('.salim-pkg-panel > div:first-child') : null;
+          if (outerHead) outerHead.removeAttribute(ENH_DONE);
+        }
+        if (orphanEl.parentNode) orphanEl.parentNode.removeChild(orphanEl);
       }
     }
   }
@@ -1917,8 +1925,7 @@
     var pkgPanel = stage.querySelector('.salim-pkg-panel');
     if (pkgPanel) {
       var pkgHead = pkgPanel.firstElementChild;
-      if (pkgHead && !pkgHead.getAttribute(ENH_DONE)) {
-        pkgHead.setAttribute(ENH_DONE, '1');
+      if (pkgHead && pkgHead.classList && !pkgHead.classList.contains('salim-vault-filigree-layer')) {
         var innerFlex = pkgHead.querySelector('.flex');
         if (innerFlex && !innerFlex.querySelector('.salim-pkg-medal-emblem')) {
           var medalEl = document.createElement('span');
@@ -1933,6 +1940,9 @@
           crownEl.setAttribute(ENH_ATTR, '1');
           crownEl.appendChild(createGold3dImg('/assets/pkg-icons/header-crown-clean.png', 'salim-pkg-crown-img', 72, 62));
           pkgHead.appendChild(crownEl);
+        }
+        if (!pkgHead.getAttribute(ENH_DONE)) {
+          pkgHead.setAttribute(ENH_DONE, '1');
         }
       }
 

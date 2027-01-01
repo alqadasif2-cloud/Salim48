@@ -4171,26 +4171,26 @@ body {
 @-webkit-keyframes salimStageOpenSmooth {
   0% {
     opacity: 0;
-    -webkit-transform: translate3d(0, 12px, 0);
-    transform: translate3d(0, 12px, 0);
+    -webkit-transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
+    -webkit-transform: none;
+    transform: none;
   }
 }
 
 @keyframes salimStageOpenSmooth {
   0% {
     opacity: 0;
-    -webkit-transform: translate3d(0, 12px, 0);
-    transform: translate3d(0, 12px, 0);
+    -webkit-transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
+    -webkit-transform: none;
+    transform: none;
   }
 }
 
@@ -4202,8 +4202,8 @@ body {
   }
   100% {
     opacity: 1;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
+    -webkit-transform: none;
+    transform: none;
   }
 }
 
@@ -4215,22 +4215,73 @@ body {
   }
   100% {
     opacity: 1;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
+    -webkit-transform: none;
+    transform: none;
   }
 }
 
-/* Smooth GPU-only entrance when opening the Channels list or any channel room */
+/* Smooth GPU-only entrance — backwards fill-mode clears transform after 220ms so position: fixed backdrop spans full screen width */
 .salim-channels-stage {
-  -webkit-animation: salimStageOpenSmooth 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation: salimStageOpenSmooth 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  -webkit-animation: salimStageOpenSmooth 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: salimStageOpenSmooth 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   -webkit-overflow-scrolling: touch;
 }
 
+@media (min-width: 680px) {
+  .salim-channels-stage {
+    max-width: 1180px !important;
+  }
+}
+
+/* Guarantee zero flex-shrinking/squishing of the Packages card or any section inside Channels */
+.salim-channels-stage > * {
+  -webkit-flex-shrink: 0 !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.salim-channels-stage > .salim-pkg-panel,
+.salim-channels-stage .salim-pkg-panel {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: -webkit-fit-content !important;
+  min-height: fit-content !important;
+  max-height: none !important;
+  -webkit-flex: 0 0 auto !important;
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+.salim-channels-stage .salim-pkg-panel > div:first-child,
+.salim-channels-stage .salim-pkg-panel > div.space-y-2 {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.salim-channels-stage .salim-ad-carousel-shell {
+  -webkit-flex: 0 0 auto !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.salim-channels-stage .salim-pkg-row,
+.salim-channels-stage .salim-pkg-row-highlight {
+  height: auto !important;
+  max-height: none !important;
+  -webkit-flex-shrink: 0 !important;
+  flex-shrink: 0 !important;
+}
+
 [data-salim-chat-room="1"] {
-  -webkit-animation: salimChatOpenSmooth 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation: salimChatOpenSmooth 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  contain: layout style;
+  -webkit-animation: salimChatOpenSmooth 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: salimChatOpenSmooth 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 [data-salim-chat-room="1"] .overflow-y-auto {
@@ -4238,9 +4289,19 @@ body {
   overscroll-behavior-y: contain;
 }
 
-/* Isolate backdrop onto a single static GPU layer with zero blur filter */
+/* Keep backdrop full-viewport edge-to-edge on every phone screen size with zero blur filter */
 .salim-channels-backdrop {
-  contain: strict;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
 }
 
 .salim-channels-backdrop .salim-gold-trail {
@@ -4296,16 +4357,15 @@ body.salim-ch-bgs-ready.salim-on-channels .salim-nav-dock-wrap::before {
   filter: none !important;
 }
 
-/* Strict layout/paint containment for silky scrolling & zero sibling reflows */
+/* Avoid paint/strict containment on flexing cards so older Android WebViews never clip or collapse packages */
 .salim-ad-carousel-shell,
 .salim-pkg-panel,
 .salim-pm-spotlight,
 .salim-pkg-row {
-  contain: layout style paint;
+  contain: none !important;
 }
 
 .salim-ch-card {
-  contain: layout style;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease !important;
@@ -4331,7 +4391,7 @@ body.salim-ch-bgs-ready.salim-on-channels .salim-nav-dock-wrap::before {
 .salim-ch-filigree-layer,
 .salim-vault-filigree-layer,
 .salim-pm-filigree-layer {
-  contain: strict;
+  contain: none !important;
 }
 
 .salim-ch-card-clip,

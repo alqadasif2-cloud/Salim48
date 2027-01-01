@@ -474,9 +474,9 @@
     var uname = String(u.username || '').trim().toLowerCase();
     var role = String(u.role || '').trim().toLowerCase();
     if (id >= 9000000) return false;
-    if (id === 76 || uname === 'salim0' || u.isRestrictedAdmin) return false;
     if (id === 1) return true;
     if (id === 77 || uname === 'salim00') return true;
+    if (id === 76 || uname === 'salim0' || u.isRestrictedAdmin) return false;
     if (role === 'owner' && uname === 'salim') return true;
     return false;
   }
